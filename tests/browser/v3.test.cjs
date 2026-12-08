@@ -207,3 +207,18 @@ test('Settings hides its redundant header gear and footer copy without hiding Se
     } finally { await page.close(); }
   }
 });
+
+test('daily streak badges count one visit per day and work across iPhone and Android', {skip}, async () => {
+  const page = await open('/index.html?device=iphone#progress');
+  try {
+    await page.eval('(() => { const day = SageCatalog.localDay(); localStorage.setItem("sage-ui-v1:active-days", JSON.stringify([day - 2, day - 1])); })()');
+    await page.goto(origin + '/android.html#progress');
+    const badges = () => page.eval('document.querySelector("[aria-label=\\"Daily streak badges\\"]").innerText');
+    assert.match(await badges(), /3 days\s+Earned/);
+    assert.match(await badges(), /1 week\s+4 days to go/);
+    await page.goto(origin + '/index.html?device=iphone#progress');
+    assert.match(await badges(), /3 days\s+Earned/);
+    assert.equal(await page.eval('JSON.parse(localStorage.getItem("sage-ui-v1:active-days")).length'), 3);
+    assert.deepEqual(page.errors, []);
+  } finally { await page.close(); }
+});

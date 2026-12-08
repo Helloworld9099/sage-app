@@ -135,3 +135,18 @@ test('lesson links keep the existing routes', () => {
   assert.equal(C.lessonHref(sim, true), './index.html?practice=share-contact&resume=1');
   assert.equal(C.guideHref(drill), './lessons.html#guide-42');
 });
+
+test('streaks count local calendar days, deduplicate visits and preserve the best after gaps', () => {
+  const a = C.localDay(new Date(2026, 2, 7, 23));
+  const b = C.localDay(new Date(2026, 2, 8, 1));
+  const c = C.localDay(new Date(2026, 2, 9, 0));
+  assert.deepEqual([b - a, c - b], [1, 1]);
+  assert.deepEqual(C.streakStats([b, a, b, c, c + 20, 'bad'], c), {current: 3, best: 3});
+  assert.deepEqual(C.streakStats([a, b, c], c + 1), {current: 3, best: 3});
+  assert.deepEqual(C.streakStats([a, b, c], c + 2), {current: 0, best: 3});
+  assert.deepEqual(C.streakStats([a, b, c, c + 2], c + 2), {current: 1, best: 3});
+  assert.equal(C.streakMilestones({current: 1, best: 3})[1].need, 6);
+  const long = C.streakMilestones({current: 730, best: 730});
+  for (const n of [3,7,30,365,730]) assert.equal(long.find(m => m.key === 'streak-' + n).earned, true);
+  assert.equal(long.find(m => m.key === 'streak-1095').earned, false);
+});

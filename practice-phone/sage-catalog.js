@@ -291,6 +291,34 @@
     return list;
   }
 
+  const STREAK_TARGETS = [
+    [3, '3 days'], [7, '1 week'], [14, '2 weeks'], [30, '1 month'],
+    [60, '2 months'], [90, '3 months'], [180, '6 months'], [365, '1 year'],
+    [730, '2 years'], [1095, '3 years'], [1825, '5 years'], [3650, '10 years']
+  ];
+  function localDay(date = new Date()) {
+    // UTC is used only to index dates; the calendar components are local.
+    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+  }
+  function streakStats(days, today = localDay()) {
+    const ordered = [...new Set((Array.isArray(days) ? days : []).filter(d =>
+      Number.isSafeInteger(d) && d >= 0 && d <= today
+    ))].sort((a, b) => a - b);
+    let count = 0, best = 0, last = -Infinity;
+    for (const day of ordered) {
+      count = day === last + 1 ? count + 1 : 1;
+      best = Math.max(best, count);
+      last = day;
+    }
+    return {current: last >= today - 1 ? count : 0, best};
+  }
+  function streakMilestones({current, best}) {
+    return STREAK_TARGETS.map(([days, title]) => ({
+      key: 'streak-' + days, title, icon: days >= 365 ? 'medal' : 'leaf',
+      earned: best >= days, need: Math.max(0, days - current)
+    }));
+  }
+
   function encouragement(summary) {
     const {done, total, started} = summary;
     if (!done && !started) return 'Every expert started with one small step. Pick any lesson to begin.';
@@ -317,7 +345,7 @@
   const api = {
     TOPICS, ANDROID_UNITS, IPHONE_INTROS, PROBLEMS, COMMON, SYNONYMS,
     normalize, stem, search, iphoneCatalog, androidCatalog, introDocs, iphoneStatus, androidStatus,
-    summarize, lessonState, recommend, milestones, encouragement, lessonHref, guideHref, appIcon
+    summarize, lessonState, recommend, milestones, localDay, streakStats, streakMilestones, encouragement, lessonHref, guideHref, appIcon
   };
   root.SageCatalog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

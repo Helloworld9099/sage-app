@@ -15,7 +15,7 @@
   }
 
   window.SageHubViews = env => {
-    const {device, deviceName, lessons, units, unitItems, icon, esc, I, A, C, h1, topbar, back, bar, uVars, styleOf, row, control, stateOf, storageWorks, readAccess, reducedQuery} = env;
+    const {device, deviceName, lessons, units, unitItems, icon, esc, I, A, C, h1, topbar, back, bar, uVars, styleOf, row, control, stateOf, storageWorks, readAccess, reducedQuery, getStreak} = env;
 
     function storageNote() {
       const where = window.Capacitor ? 'app' : 'browser';
@@ -29,6 +29,8 @@
       const done = lessons.filter(l => status.done.has(l.id));
       const ms = C.milestones(summary, device);
       const earned = ms.filter(m => m.earned), next = ms.find(m => !m.earned);
+      const streak = getStreak(), badges = C.streakMilestones(streak);
+      const earnedStreak = badges.filter(m => m.earned), nextStreak = badges.find(m => !m.earned);
       const recent = readHistory().filter(h => h.d === device).map(h => ({h, l: lessons.find(l => String(l.id) === String(h.id))})).filter(x => x.l).slice(0, 3);
       // Only lessons with an on-your-own round (full-phone and Android lessons) count as done independently.
       const solo = lessons.filter(l => (l.kind === 'sim' || l.kind === 'android') && status.done.has(l.id)).length;
@@ -39,8 +41,8 @@
         solo ? '<span><b>' + solo + '</b> done on your own</span>' : ''
       ].join('');
       const medalIcon = m => m.icon === 'leaf' ? 'leaf' : m.icon === 'flag' ? 'flag' : m.icon === 'medal' ? 'medal' : 'star';
-      const medal = (m, isNext) => '<li class="sg-medal-item' + (isNext ? ' is-next' : '') + '">' + (A ? A.medal({icon: medalIcon(m), earned: !isNext, color: '#43A830', deep: '#2E7D24'}) : '') +
-        '<span>' + esc(m.title) + '</span>' + (isNext ? '<small>' + (m.need ? m.need + ' to go' : 'Next') + '</small>' : '') + '<span class="sg-sr">' + (isNext ? 'Not yet earned.' : 'Earned.') + '</span></li>';
+      const medal = (m, isNext, unit = '') => '<li class="sg-medal-item' + (isNext ? ' is-next' : '') + '">' + (A ? A.medal({icon: medalIcon(m), earned: !isNext, color: '#43A830', deep: '#2E7D24'}) : '') +
+        '<span>' + esc(m.title) + '</span>' + (isNext ? '<small>' + (m.need ? m.need + unit + ' to go' : 'Next') + '</small>' : '') + '<span class="sg-sr">' + (isNext ? 'Not yet earned.' : 'Earned.') + '</span></li>';
       return topbar(snap) + '<header class="sg-page-head">' + h1('My progress') + '</header>' +
         '<section class="sg-prog-hero" aria-label="Summary">' + (A ? A.garden(gardenUnits, {width: 360}) : '') +
         '<p class="sg-prog-big"><strong>' + summary.done + '</strong><span>of ' + summary.total + ' lessons done</span></p>' +
@@ -52,7 +54,11 @@
             '<span class="sg-row-state">' + d + '/' + items.length + '</span></a></li>';
         }).join('') + '</ul></section>' +
         '<section class="sg-section" aria-labelledby="sgMilestones"><h2 id="sgMilestones" class="sg-sub">Achievements</h2><ul class="sg-medals">' +
-          earned.map(m => medal(m, false)).join('') + (next ? medal(next, true) : '') + '</ul></section>' +
+          earned.map(m => medal(m, false)).join('') + (next ? medal(next, true) : '') + '</ul>' +
+          '<h3 class="sg-sub">Daily streaks</h3><p class="sg-muted">Open SAGE each day to build your streak.</p>' +
+          '<p class="sg-prog-facts"><span><b>' + streak.current + '</b> days in a row</span><span><b>' + streak.best + '</b> best streak</span></p>' +
+          '<ul class="sg-medals" aria-label="Daily streak badges">' + earnedStreak.map(m => medal(m, false)).join('') +
+          (nextStreak ? medal(nextStreak, true, nextStreak.need === 1 ? ' day' : ' days') : '') + '</ul></section>' +
         (recent.length ? '<section class="sg-section" aria-labelledby="sgRecent"><h2 id="sgRecent" class="sg-sub">Recently finished</h2><ul class="sg-rows">' + recent.map(({h, l}) => '<li>' + row(l, status, {sub: when(h.at)}) + '</li>').join('') + '</ul></section>' : '') +
         '<section class="sg-section" aria-labelledby="sgDone"><h2 id="sgDone" class="sg-sub">Finished lessons</h2>' + (done.length
           ? '<details class="sg-done-list"><summary data-sg-focus="done:toggle">' + icon('next') + 'Show ' + done.length + (done.length === 1 ? ' lesson' : ' lessons') + '</summary><ul class="sg-rows">' + done.map(l =>

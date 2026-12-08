@@ -29,6 +29,21 @@
   const uiGet = key => { try { const v = localStorage.getItem(UI + key); return v ?? memory.get(key) ?? null; } catch { return memory.get(key) ?? null; } };
   const uiSet = (key, value) => { memory.set(key, value); try { localStorage.setItem(UI + key, value); } catch { /* kept for this visit */ } };
   const storageWorks = (() => { try { localStorage.setItem(UI + 'probe', '1'); localStorage.removeItem(UI + 'probe'); return true; } catch { return false; } })();
+  const STREAK = 'active-days';
+  const activeDays = () => {
+    try {
+      const days = JSON.parse(uiGet(STREAK) || '[]');
+      return Array.isArray(days) ? days : [];
+    } catch { return []; }
+  };
+  function logActiveDay() {
+    if (document.visibilityState === 'hidden') return false;
+    const today = C.localDay(), days = activeDays();
+    if (days.includes(today)) return false;
+    uiSet(STREAK, JSON.stringify([...days, today]));
+    return true;
+  }
+  const getStreak = () => C.streakStats(activeDays());
   const RETURN = UI + 'return';
   const takeReturn = () => { try { const v = JSON.parse(sessionStorage.getItem(RETURN) || 'null'); sessionStorage.removeItem(RETURN); return v; } catch { return null; } };
   const saveReturn = focus => { try { sessionStorage.setItem(RETURN, JSON.stringify({url: location.pathname + location.search + location.hash, scroll: Math.round(window.scrollY), focus})); } catch { /* optional */ } };
@@ -236,7 +251,7 @@
   }
 
   /* ---------- Views in sage-hub-views.js ---------- */
-  const env = {device, deviceName, lessons, topics, intros, units: UNITS, unitItems, icon, esc, I, A, M, FX, C, h1, topbar, back, bar, uVars, styleOf, row, dot, control, topicOf, stateOf, storageWorks, readAccess, reducedQuery, uiGet, mascot};
+  const env = {device, deviceName, lessons, topics, intros, units: UNITS, unitItems, icon, esc, I, A, M, FX, C, h1, topbar, back, bar, uVars, styleOf, row, dot, control, topicOf, stateOf, storageWorks, readAccess, reducedQuery, uiGet, mascot, getStreak};
   const more = window.SageHubViews ? window.SageHubViews(env) : null;
 
   /* ---------- Router ---------- */
@@ -429,11 +444,17 @@
   });
   const refresh = () => { if (hubVisible() && document.activeElement?.id !== 'sgHelpInput' && document.activeElement?.id !== 'sgListSearch') render({keepScroll: true}); else dirty = true; };
   window.addEventListener('sage-progress-change', refresh);
-  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
-  window.addEventListener('storage', event => { if (!event.key || event.key.startsWith('sage-android-progress-v1:') || event.key === 'sage-progress-history-v1') refresh(); });
+  const onReturn = () => { if (logActiveDay() && view.dataset.view === 'progress') refresh(); };
+  window.addEventListener('pageshow', event => { logActiveDay(); if (event.persisted) refresh(); });
+  window.addEventListener('focus', onReturn);
+  document.addEventListener('visibilitychange', onReturn);
+  document.addEventListener('pointerdown', logActiveDay, {capture: true, passive: true});
+  document.addEventListener('keydown', logActiveDay, {capture: true});
+  window.addEventListener('storage', event => { if (!event.key || event.key.startsWith('sage-android-progress-v1:') || event.key === 'sage-progress-history-v1' || (event.key === UI + STREAK && view.dataset.view === 'progress')) refresh(); });
   if (document.fonts?.ready) document.fonts.ready.then(path.queueTrails);
 
   /* ---------- First render ---------- */
+  logActiveDay();
   const back0 = takeReturn();
   const restoring = back0 && back0.url === location.pathname + location.search + location.hash;
   render({restore: restoring ? back0.scroll || 0 : null});
