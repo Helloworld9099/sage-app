@@ -80,7 +80,7 @@
         '<label class="sg-switch sg-set-row"><span class="sg-switch-text"><strong>Larger text</strong></span><input type="checkbox" data-sg-pref="large" data-sg-focus="pref:large"' + (prefs.large ? ' checked' : '') + '><span class="sg-switch-track" aria-hidden="true"></span></label>' +
         '<label class="sg-switch sg-set-row"><span class="sg-switch-text"><strong>Reduce motion</strong>' + (osReduced ? '<span class="sg-muted sg-small">On in your device settings</span>' : '') + '</span><input type="checkbox" data-sg-pref="motion" data-sg-focus="pref:motion"' + (prefs.motion || osReduced ? ' checked' : '') + (osReduced ? ' disabled' : '') + '><span class="sg-switch-track" aria-hidden="true"></span></label>' +
         '</div></section>' +
-        '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">Questions</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
+        '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">FAQ</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
           '<details class="sg-faq-item"><summary data-sg-focus="faq:' + i + '">' + esc(q) + icon('next') + '</summary><p>' + esc(a) + '</p></details>').join('') + '</div></section>' +
         storageNote() + '<p class="sg-version">SAGE Practice · Works offline · No account</p>';
     }
