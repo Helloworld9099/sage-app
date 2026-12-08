@@ -72,7 +72,7 @@
         ['Can I use buttons instead of swipes?', device === 'android' ? 'Yes. On the practice Android phone, tap the Back and Recent apps buttons instead of swiping.' : 'Yes. Every lesson has “Use buttons instead”. On the full practice iPhone, use Access options.'],
         ['Will SAGE send me reminders?', 'Not yet. Open SAGE whenever you want to practice.']
       ];
-      return topbar(snap) + '<header class="sg-page-head">' + h1('Settings') + '</header>' +
+      return topbar(snap, {showSettings: false}) + '<header class="sg-page-head">' + h1('Settings') + '</header>' +
         '<section class="sg-set-group" aria-labelledby="sgSetPhone"><h2 id="sgSetPhone" class="sg-sub">Practice phone</h2><div class="sg-set-list">' +
         '<button type="button" class="sg-set-row" data-device-choice-open data-sg-focus="settings:device" aria-haspopup="dialog" aria-label="Phone type: ' + deviceName + '. Change">' + I.phoneArt(device) +
         '<span class="sg-row-text"><strong>Phone type</strong></span><span class="sg-set-value">' + deviceName + icon('next') + '</span></button></div></section>' +
@@ -83,7 +83,7 @@
         '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">FAQ</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
           '<div class="sg-faq-item"><button type="button" class="sg-faq-toggle" data-sg-focus="faq:' + i + '" aria-expanded="false" aria-controls="sgFaqAnswer' + i + '">' +
           '<span>' + esc(q) + '</span>' + icon('next') + '</button><div class="sg-faq-answer" id="sgFaqAnswer' + i + '" aria-hidden="true"><div><p>' + esc(a) + '</p></div></div></div>').join('') + '</div></section>' +
-        storageNote() + '<p class="sg-version">SAGE Practice · Works offline · No account</p>';
+        (storageWorks ? '' : storageNote());
     }
 
     /* Android real-phone guide: rendered by the shared SageLessonUI.guide. */

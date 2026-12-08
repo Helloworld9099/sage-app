@@ -103,13 +103,13 @@
   }
   const exploreAttr = device === 'android' ? 'data-android-start="explore"' : 'data-lesson="explore"';
   const chev = '<svg class="sg-icon sg-chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-  function topbar(snap) {
+  function topbar(snap, {showSettings = true} = {}) {
     const done = snap.summary.done;
     return '<header class="sg-top"><a class="sg-brand" href="#learn" data-sg-focus="brand" aria-label="SAGE learning path">' + mascot('idle', 38) + '<span class="sg-wordmark" aria-hidden="true">sage</span></a>' +
       (done ? '<a class="sg-chip-btn sg-leafcount" href="#progress" data-sg-focus="top:progress" aria-label="' + done + (done === 1 ? ' lesson' : ' lessons') + ' done. My progress">' + I.nav('learn') + '<span aria-hidden="true">' + done + '</span></a>' : '') +
       '<button type="button" class="sg-chip-btn" id="deviceChoiceGear" data-device-choice-open data-sg-focus="device" aria-haspopup="dialog" aria-label="Practice phone: ' + deviceName + '. Change phone type">' +
       icon(device) + '<span class="sg-device-name">' + deviceName + '</span>' + chev + '</button>' +
-      '<a class="sg-chip-btn is-icon" href="#settings" data-sg-focus="top:settings" aria-label="Settings">' + I.nav('settings') + '</a></header>';
+      (showSettings ? '<a class="sg-chip-btn is-icon" href="#settings" data-sg-focus="top:settings" aria-label="Settings">' + I.nav('settings') + '</a>' : '') + '</header>';
   }
   const back = (href, text) => '<a class="sg-back" href="' + href + '" data-sg-focus="back:' + esc(href) + '">' + icon('back') + '<span>' + esc(text) + '</span></a>';
   const h1 = (text, extra = '') => '<h1 id="' + headingId + '" tabindex="-1"' + extra + '>' + esc(text) + '</h1>';

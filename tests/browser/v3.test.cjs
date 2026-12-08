@@ -192,3 +192,18 @@ test('opening and closing FAQ keeps the settings column fixed and moves lower ro
     } finally { await page.close(); }
   }
 });
+
+test('Settings hides its redundant header gear and footer copy without hiding Settings elsewhere', {skip}, async () => {
+  for (const entry of ['/index.html?device=iphone', '/android.html']) {
+    const page = await open(entry + '#settings');
+    try {
+      assert.equal(await page.eval('Boolean(document.querySelector(".sg-top [data-sg-focus=\\"top:settings\\"]"))'), false);
+      assert.equal(await page.eval('Boolean(document.querySelector(".sg-top [data-device-choice-open]"))'), true);
+      assert.doesNotMatch(await page.eval('document.querySelector("#sgView").innerText'), /Progress is saved in this browser|SAGE Practice · Works offline · No account/);
+      await page.eval('location.hash = "#learn"');
+      await sleep(400);
+      assert.equal(await page.eval('Boolean(document.querySelector(".sg-top [data-sg-focus=\\"top:settings\\"]"))'), true);
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
+  }
+});
