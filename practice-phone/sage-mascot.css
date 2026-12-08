@@ -1,0 +1,138 @@
+/* Sage, the SAGE character: poses and motion.
+   Outer groups hold a mood's pose and ease between poses; inner groups hold
+   that mood's motion. Pivots are in the SVG's own units (viewBox 120×140). */
+.sg-m { display: block; overflow: visible; --lx: 0; --ly: 0; }
+.sg-m :is(.m-rig, .m-torso, .m-tuft, .m-arm, .m-arm-i, .m-pupils, .m-brow-l, .m-brow-r, .m-open, .m-feet) { transform-box: view-box; }
+.sg-m .m-rig { transform-origin: 60px 128px; transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1); }
+.sg-m .m-torso { transform-origin: 60px 124px; animation: m-breathe 3.6s ease-in-out infinite; }
+.sg-m .m-tuft { transform-origin: 63px 18px; animation: m-sway 2.8s ease-in-out infinite alternate; }
+.sg-m .m-arm-l, .sg-m .m-arm-l .m-arm-i { transform-origin: 27px 92px; }
+.sg-m .m-arm-r, .sg-m .m-arm-r .m-arm-i { transform-origin: 93px 92px; }
+.sg-m .m-arm { transition: transform 420ms cubic-bezier(.34, 1.4, .64, 1); }
+.sg-m .m-arm-l { transform: rotate(5deg); }
+.sg-m .m-arm-r { transform: rotate(-5deg); }
+.sg-m .m-eyes-open { transform-box: fill-box; transform-origin: center; animation: m-blink 5.2s infinite; animation-delay: var(--blink-delay, 2s); }
+.sg-m .m-pupils { transform: translate(calc(var(--lx) * 1px), calc(var(--ly) * 1px)); transition: transform 240ms cubic-bezier(.22, 1, .36, 1); }
+.sg-m .m-brows path { transform-box: fill-box; transform-origin: center; transition: transform 300ms cubic-bezier(.22, 1, .36, 1); }
+.sg-m .m-open { transform-origin: 60px 92px; }
+.sg-m :is(.m-eyes-happy, .m-open, .m-o, .m-phone, .m-finger, .m-sparkles, .m-think, .m-waves) { display: none; }
+.sg-m .m-fx :is(path, circle) { transform-box: fill-box; transform-origin: center; }
+
+/* ---- idle: breathing, blinking, a swaying tuft ---- */
+
+/* ---- welcome: a hop with anticipation, then a wave ---- */
+.sg-m[data-mood="welcome"] .m-rig { animation: m-hop 820ms cubic-bezier(.22, 1, .36, 1) 1; }
+.sg-m[data-mood="welcome"] .m-arm-r { transform: rotate(-115deg); }
+.sg-m[data-mood="welcome"] .m-arm-r .m-arm-i { animation: m-wave 420ms ease-in-out 260ms 6 alternate; }
+.sg-m[data-mood="welcome"] :is(.m-open, .m-waves) { display: inline; }
+.sg-m[data-mood="welcome"] .m-smile { display: none; }
+.sg-m[data-mood="welcome"] .m-brows path { transform: translateY(-2px); }
+.sg-m[data-mood="welcome"] .m-waves path { animation: m-fade-pulse 840ms ease-in-out 3; }
+
+/* ---- teach: head tilt, an open raised hand, talking ---- */
+.sg-m[data-mood="teach"] { --lx: 2.2; --ly: .6; }
+.sg-m[data-mood="teach"] .m-rig { transform: rotate(3deg); }
+.sg-m[data-mood="teach"] .m-arm-l { transform: rotate(112deg); }
+.sg-m[data-mood="teach"] .m-arm-l .m-arm-i { animation: m-gesture 1.3s ease-in-out infinite alternate; }
+.sg-m[data-mood="teach"] .m-arm-r { transform: rotate(-12deg); }
+.sg-m[data-mood="teach"] .m-open { display: inline; animation: m-talk 300ms ease-in-out 8 alternate; }
+.sg-m[data-mood="teach"] .m-smile { display: none; }
+.sg-m[data-mood="teach"] .m-brows path { transform: translateY(-2.4px); }
+
+/* ---- point: leans in and points toward the practice screen ---- */
+.sg-m[data-mood="point"] { --lx: 3; --ly: 2.2; }
+.sg-m[data-mood="point"] .m-rig { transform: rotate(5deg); }
+.sg-m[data-mood="point"] .m-arm-r { transform: rotate(-40deg); }
+.sg-m[data-mood="point"] .m-arm-r .m-arm-i { animation: m-jab 520ms ease-in-out 8 alternate; }
+.sg-m[data-mood="point"] .m-finger { display: inline; }
+.sg-m[data-mood="point"] .m-arm-l { transform: rotate(-8deg); }
+
+/* ---- demo: holds a little phone and taps it ---- */
+.sg-m[data-mood="demo"] { --lx: 0; --ly: 3; }
+.sg-m[data-mood="demo"] .m-phone { display: inline; }
+.sg-m[data-mood="demo"] .m-arm-l { transform: rotate(-79deg); }
+.sg-m[data-mood="demo"] .m-arm-r { transform: rotate(83deg); }
+.sg-m[data-mood="demo"] .m-arm-r .m-arm-i { animation: m-tap 560ms ease-in-out infinite alternate; }
+.sg-m[data-mood="demo"] .m-ripple { transform-box: fill-box; transform-origin: center; animation: m-ripple 1.12s ease-out infinite; }
+
+/* ---- think: looks up, hand to chin, thought bubbles ---- */
+.sg-m[data-mood="think"] { --lx: -2.6; --ly: -3; }
+.sg-m[data-mood="think"] .m-rig { animation: m-ponder 3.2s ease-in-out infinite alternate; }
+.sg-m[data-mood="think"] .m-arm-l { transform: rotate(-100deg); }
+.sg-m[data-mood="think"] .m-arm-r { transform: rotate(4deg); }
+.sg-m[data-mood="think"] :is(.m-o, .m-think) { display: inline; }
+.sg-m[data-mood="think"] .m-smile { display: none; }
+.sg-m[data-mood="think"] .m-brow-r { transform: translateY(-3.5px) rotate(-10deg); }
+.sg-m[data-mood="think"] .m-think circle { animation: m-dot 1.6s ease-out infinite; }
+.sg-m[data-mood="think"] .m-think circle:nth-child(2) { animation-delay: .22s; }
+.sg-m[data-mood="think"] .m-think circle:nth-child(3) { animation-delay: .44s; }
+
+/* ---- encourage: a little hop and a double fist-pump ("you've got this") ---- */
+.sg-m[data-mood="encourage"] .m-rig { animation: m-hop-small 640ms cubic-bezier(.22, 1, .36, 1) 1; }
+.sg-m[data-mood="encourage"] .m-arm-l { transform: rotate(96deg); }
+.sg-m[data-mood="encourage"] .m-arm-r { transform: rotate(-96deg); }
+.sg-m[data-mood="encourage"] .m-arm-l .m-arm-i { animation: m-pump-l 300ms ease-in-out 120ms 4 alternate; }
+.sg-m[data-mood="encourage"] .m-arm-r .m-arm-i { animation: m-pump-r 300ms ease-in-out 120ms 4 alternate; }
+.sg-m[data-mood="encourage"] :is(.m-eyes-happy, .m-open) { display: inline; }
+.sg-m[data-mood="encourage"] :is(.m-eyes-open, .m-smile) { display: none; }
+.sg-m[data-mood="encourage"] .m-brows path { transform: translateY(-2.4px); }
+
+/* ---- celebrate: squash, leap, stretch, land — arms up, sparkles ---- */
+.sg-m[data-mood="celebrate"] .m-rig { animation: m-jump 900ms cubic-bezier(.33, 0, .2, 1) 3; }
+.sg-m[data-mood="celebrate"] .m-arm-l { transform: rotate(128deg); }
+.sg-m[data-mood="celebrate"] .m-arm-r { transform: rotate(-128deg); }
+.sg-m[data-mood="celebrate"] .m-arm-l .m-arm-i { animation: m-flail-l 300ms ease-in-out 9 alternate; }
+.sg-m[data-mood="celebrate"] .m-arm-r .m-arm-i { animation: m-flail-r 300ms ease-in-out 9 alternate; }
+.sg-m[data-mood="celebrate"] :is(.m-eyes-happy, .m-open, .m-sparkles) { display: inline; }
+.sg-m[data-mood="celebrate"] :is(.m-eyes-open, .m-smile) { display: none; }
+.sg-m[data-mood="celebrate"] .m-brows path { transform: translateY(-3px); }
+.sg-m[data-mood="celebrate"] .m-sparkles path { animation: m-twinkle 900ms ease-out infinite; }
+.sg-m[data-mood="celebrate"] .m-sparkles path:nth-child(2) { animation-delay: .2s; }
+.sg-m[data-mood="celebrate"] .m-sparkles path:nth-child(3) { animation-delay: .45s; }
+.sg-m[data-mood="celebrate"] .m-sparkles path:nth-child(4) { animation-delay: .65s; }
+
+@keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, .982); } }
+@keyframes m-sway { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
+@keyframes m-blink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+@keyframes m-hop {
+  0% { transform: none; }
+  16% { transform: scale(1.1, .88); }
+  40% { transform: translateY(-12px) scale(.94, 1.08); }
+  64% { transform: translateY(0) scale(1.08, .92); }
+  80% { transform: scale(.98, 1.02); }
+  100% { transform: none; }
+}
+@keyframes m-hop-small {
+  0% { transform: none; }
+  20% { transform: scale(1.06, .93); }
+  45% { transform: translateY(-6px) scale(.97, 1.04); }
+  70% { transform: translateY(0) scale(1.04, .96); }
+  100% { transform: none; }
+}
+@keyframes m-jump {
+  0% { transform: none; }
+  14% { transform: scale(1.14, .84); }
+  42% { transform: translateY(-20px) scale(.92, 1.1) rotate(-3deg); }
+  58% { transform: translateY(-22px) scale(1, 1) rotate(3deg); }
+  80% { transform: translateY(0) scale(1.12, .88); }
+  92% { transform: scale(.98, 1.02); }
+  100% { transform: none; }
+}
+@keyframes m-ponder { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes m-wave { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes m-gesture { from { transform: rotate(0); } to { transform: rotate(-12deg); } }
+@keyframes m-jab { from { transform: translate(0, 0); } to { transform: translate(2.2px, 3.4px); } }
+@keyframes m-tap { from { transform: rotate(0); } to { transform: rotate(10deg); } }
+@keyframes m-pump-l { from { transform: rotate(0); } to { transform: rotate(-16deg); } }
+@keyframes m-pump-r { from { transform: rotate(0); } to { transform: rotate(16deg); } }
+@keyframes m-flail-l { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes m-flail-r { from { transform: rotate(12deg); } to { transform: rotate(-12deg); } }
+@keyframes m-talk { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+@keyframes m-ripple { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes m-dot { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.15); opacity: 1; } 60%, 100% { transform: scale(1); opacity: 1; } }
+@keyframes m-twinkle { 0% { transform: scale(0) rotate(0); opacity: 0; } 35% { transform: scale(1.2) rotate(20deg); opacity: 1; } 100% { transform: scale(.4) rotate(60deg); opacity: 0; } }
+@keyframes m-fade-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* Reduced motion: every mood keeps its pose and expression, without movement. */
+.pp-reduce-motion .sg-m, .pp-reduce-motion .sg-m * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .sg-m, .sg-m * { animation: none !important; transition: none !important; } }

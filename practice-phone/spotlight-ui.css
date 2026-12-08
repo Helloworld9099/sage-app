@@ -1,0 +1,38 @@
+/* Spotlight uses launcher context rather than an app-style screen. */
+.device.spotlight{color:#fff;background:radial-gradient(ellipse at 12% 78%,#776158 0,transparent 55%),radial-gradient(ellipse at 86% 48%,#55796c 4%,transparent 56%),linear-gradient(151deg,#213b56,#4a6878 65%,#263f3c)}
+.spotlight .phone-nav{background:#14252b63}
+.spot-ui{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0;isolation:isolate}
+.spot-background{z-index:-1;position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;filter:blur(20px);opacity:.29;transform:scale(1.11);pointer-events:none}
+.spot-results{overflow:auto;scrollbar-width:none;min-height:0;overscroll-behavior:contain;padding:12px 13px 5px}
+.spot-results::-webkit-scrollbar{display:none}
+.spot-suggestions{margin:0 0 12px}
+.spot-suggestions>header{display:flex;align-items:center;justify-content:space-between;min-height:33px;padding:0 3px 5px;gap:5px}
+.spot-suggestions h2{font-size:15px;margin:0;letter-spacing:-.012em}
+.spot-more{background:none;color:#fff;border:0;padding:0 3px;min-height:35px;font-size:12px;font-weight:650;white-space:nowrap}
+.spot-grid,.spot-group{border-radius:24px;border:1px solid #ffffff40;background:#1b293781;box-shadow:inset 0 1px #ffffff18}
+.spot-grid.apps{padding:12px 7px;gap:11px 3px}
+.spot-grid .app{font-size:11px;min-height:44px;font-weight:620}
+.spot-grid .app .tile{width:min(48px,100%);border-radius:12px}
+.spot-result.app{display:flex;flex-direction:row;width:100%;min-height:54px;align-items:center;gap:10px;padding:7px 12px;border-radius:0;text-align:left;font-size:15px}
+.spot-result .tile{width:38px;height:38px;flex:none;border-radius:9px}
+.spot-result .tile svg{width:26px;height:26px}
+.spot-result + .spot-result{border-top:1px solid #ffffff25}
+.spot-open{margin-left:auto;color:#fff9}
+.spot-empty{font-size:14px;color:#fff;text-align:center;margin:14px 0}
+.spot-console{background:linear-gradient(transparent,#15283169 19%);padding:4px 6px 4px;min-width:0}
+.spot-form{display:flex;align-items:center;gap:9px;margin:0 6px 7px;min-height:46px;padding:0 13px;background:#e7f8ff35;border:1px solid #effaff55;border-radius:26px;box-shadow:inset 0 1px #ffffff35;color:#fff}
+.spot-form>svg{width:19px;height:19px;flex:none}
+.spot-form input{min-width:0;width:100%;height:44px;background:none;border:0;color:inherit;font-size:16px;outline:none!important;padding:0;caret-color:#fff}
+.spot-form:focus-within{box-shadow:inset 0 0 0 1px #edf7ffaa}
+.spot-form input::placeholder{color:#f3f9ffcf}
+.spot-form button{border:0;border-radius:50%;color:#222d36;background:#eef6fbdc;width:23px;height:23px;flex:none;padding:0;font-size:16px;line-height:1}
+.spot-keyboard{display:grid;gap:6px;padding:8px 4px 6px;border-radius:24px;background:#202e3ad6;border:1px solid #ffffff1f;box-shadow:inset 0 1px #ffffff14;touch-action:manipulation}
+.spot-keyrow{display:flex;justify-content:center;gap:4px;min-width:0}
+.spot-key{color:#fff;background:#ffffff26;border:0;box-shadow:0 1px 1px #0008;border-radius:8px;padding:0;min-width:0;width:9.6%;height:clamp(29px,5.4dvh,44px);font-size:clamp(16px,5vw,22px);font-weight:440;line-height:1}
+.spot-key:active{background:#ffffff57}
+.spot-key.spot-special{width:12%;background:#ffffff13}
+.spot-key.spot-space{width:57%;font-size:14px}
+.spot-key.spot-mode,.spot-key.spot-go{flex:1;background:#ffffff13;font-size:14px}
+.spot-key.spot-go{background:#067be7}
+.spot-go svg{width:19px;height:19px;vertical-align:middle}
+@media(max-height:540px){.spot-keyboard{gap:3px;padding-top:4px;padding-bottom:4px}.spot-key{height:28px}.spot-form{margin-bottom:4px;min-height:34px}.spot-form input{height:33px}.spot-results{padding-top:5px}}

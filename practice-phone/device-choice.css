@@ -1,0 +1,8 @@
+/* Phone-type chooser. Opened from the phone chip on Home or from Settings;
+   general dialog and option styles come from sage-ui.css. */
+.device-choice.sg-dialog form { display: grid; }
+.device-choice .sg-options { margin-top: .25rem; }
+.device-choice .sg-option > span:last-child { display: grid; gap: .1rem; font: 800 1.05em/1.2 var(--sg-font-display); }
+.device-choice .sg-option-art { display: grid; place-items: center; flex: none; width: 2.4rem; }
+.device-choice .sg-option-art svg { width: 2.2rem; height: auto; }
+.device-choice-actions .sg-btn { min-width: 9rem; }

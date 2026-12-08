@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-practice-device="android">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#FFFFFF">
+<title>SAGE · Android practice</title>
+<script src="./sage-access.js?v=1"></script>
+<link rel="stylesheet" href="./android-experience.css?v=2"><link rel="stylesheet" href="./device-choice.css?v=2">
+<link rel="stylesheet" href="./android-shell.css?v=1"><link rel="stylesheet" href="./android-comms.css?v=1"><link rel="stylesheet" href="./android-productivity.css?v=1"><link rel="stylesheet" href="./android-google.css?v=1">
+<link rel="preload" href="./fonts/FredokaOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="./fonts/Nunito-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./sage-ui.css?v=3"><link rel="stylesheet" href="./sage-mascot.css?v=1"><link rel="stylesheet" href="./sage-hub.css?v=3"><link rel="stylesheet" href="./sage-lesson.css?v=3"><link rel="stylesheet" href="./android-polish.css?v=2">
+<script src="./device-choice.js?v=2" defer></script>
+<script src="./android-comms.js?v=1" defer></script><script src="./android-productivity.js?v=1" defer></script><script src="./android-google.js?v=1" defer></script>
+<script src="./android-shell.js?v=1" defer></script><script src="./android-experience.js?v=3" defer></script>
+<script src="./sage-mascot.js?v=1" defer></script><script src="./sage-art.js?v=1" defer></script><script src="./sage-motion.js?v=1" defer></script><script src="./sage-icons.js?v=3" defer></script><script src="./sage-catalog.js?v=1" defer></script><script src="./sage-real-steps.js?v=1" defer></script><script src="./sage-lesson-ui.js?v=3" defer></script><script src="./sage-hub-views.js?v=2" defer></script><script src="./sage-hub-path.js?v=1" defer></script><script src="./sage-app.js?v=3" defer></script><script src="./native-back.js?v=1" defer></script>
+</head>
+<body>
+<main>
+<section id="androidMenu" class="android-menu sg-app sg-hub" data-sage-hub="android" aria-label="SAGE Android practice">
+  <div class="sg-hub-layout">
+    <nav class="sg-nav" aria-label="SAGE"></nav>
+    <div class="sg-hub-main" id="sgView">
+      <h1 id="androidTitle" tabindex="-1">SAGE</h1>
+      <noscript><p class="sg-note sg-note-warn">Turn on JavaScript to use the Android practice phone.</p></noscript>
+    </div>
+  </div>
+  <dialog id="deviceChoiceDialog" class="device-choice sg-dialog" aria-labelledby="deviceChoiceTitle">
+    <form>
+      <h2 id="deviceChoiceTitle">Your phone</h2>
+      <p>Your lessons are kept for both.</p>
+      <fieldset class="sg-options"><legend class="sg-sr">Phone type</legend>
+        <label class="sg-option"><input type="radio" name="phone" value="iphone"><span class="sg-option-art" data-sg-art="iphone"></span><span>iPhone</span></label>
+        <label class="sg-option"><input type="radio" name="phone" value="android"><span class="sg-option-art" data-sg-art="android"></span><span>Android<small>Pixel style</small></span></label>
+      </fieldset>
+      <div class="device-choice-actions sg-dialog-actions"><button type="button" class="sg-btn sg-btn-secondary" data-close-device>Cancel</button><button type="submit" class="sg-btn">Use this phone</button></div>
+    </form>
+  </dialog>
+</section>
+<section id="androidWorkbench" class="android-workbench" aria-label="Android practice" hidden>
+ <header class="android-workbar"><button type="button" id="androidReturn" aria-describedby="androidExitNote"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Exit</button><p class="sg-stage-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 20 4c-.5 10-5.5 15-14 15z"/><path d="M5 19c3-4.5 6-7.5 10-10"/></svg><span>Practice Android<small>Not your real phone</small></span></p><span id="androidExitNote" hidden>Leaves the practice phone and returns to SAGE. Your place is saved.</span></header>
+ <section id="androidGuide" class="android-guide sg-app sg-coach" aria-labelledby="androidGoal" hidden>
+  <div class="sg-coach-head"><span class="sg-coach-avatar" data-sg-art="sprout"></span><div><p id="androidPhase" class="sg-coach-phase"></p><h2 id="androidGoal" tabindex="-1"></h2></div></div>
+  <details id="androidSteps"><summary><svg class="sg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.6.5 1 1.2 1.1 2V16h5.2v-.3c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg><span id="androidStepsLabel">Show the steps</span></summary><p id="androidInstructions"></p></details>
+  <p id="androidFeedback" class="sg-coach-feedback" role="status"></p><button id="androidNext" class="sg-btn" type="button" hidden></button>
+  <div id="androidTransfer" hidden><strong>Try it on your phone</strong><p id="androidReal"></p></div>
+ </section>
+ <div id="androidDevice"></div>
+ <div id="androidComplete" class="sg-app sg-stage-complete" hidden></div>
+</section>
+</main>
+</body>
+</html>

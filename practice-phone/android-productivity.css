@@ -1,0 +1,137 @@
+/* Local Google Pixel-style practice apps, scoped to their mounted app view. */
+.ap-app {
+  --ap-paper:#fcfdff; --ap-ink:#20242c; --ap-quiet:#515b69; --ap-line:#dfe4ef;
+  --ap-accent:#244a81; --ap-soft:#e0ecff; --ap-panel:#eef3fc; --ap-ring:#325e9c;
+  display:flex; flex-direction:column; height:100%; min-height:0; min-width:0;
+  overflow:hidden; color:var(--ap-ink); background:var(--ap-paper);
+  font:16px/1.35 Roboto,Arial,sans-serif; text-align:start;
+}
+.ap-app *, .ap-app *::before, .ap-app *::after {box-sizing:border-box}
+.ap-app button,.ap-app input,.ap-app textarea,.ap-app select {font:inherit;color:inherit;letter-spacing:normal}
+.ap-app button {border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ap-app button:active:not(:disabled) {filter:brightness(.93)}
+.ap-app button:focus-visible,.ap-app input:focus-visible,.ap-app textarea:focus-visible,.ap-app select:focus-visible,.ap-app [tabindex]:focus-visible {outline:2px solid var(--ap-ring);outline-offset:-2px}
+.ap-app button:disabled {opacity:.45;cursor:default}
+.ap-app h1,.ap-app h2,.ap-app p {margin:0; text-wrap:pretty}
+.ap-app .ap-top {display:flex;min-height:58px;align-items:center;gap:4px;padding:4px 12px;flex:none;background:var(--ap-paper)}
+.ap-app .ap-top h1 {flex:1;min-width:0;font-size:21px;font-weight:500;letter-spacing:-.035em;overflow-wrap:anywhere}
+.ap-app .ap-body {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 12px;display:block;scrollbar-width:thin}
+.ap-app .ap-search-top {background:var(--ap-panel);border-radius:32px;margin:10px 10px 4px;padding:0 9px;min-height:50px;gap:5px}
+.ap-app .ap-icon {display:inline-flex;justify-content:center;align-items:center;flex:none;font-size:21px;line-height:1;color:inherit}
+.ap-app .ap-icon-button {flex:0 0 42px;display:inline-grid;place-items:center;width:42px;height:42px;padding:0;background:transparent;border-radius:100%}
+.ap-app .ap-icon-button:hover {background:var(--ap-panel)}
+.ap-app .ap-search-top > .ap-icon {min-width:35px}
+.ap-app .ap-search-field {background:transparent!important;border:0!important;margin:0!important;flex:1;min-width:0;padding:8px 2px!important}
+.ap-app .ap-search-field::placeholder,.ap-app .ap-input::placeholder {color:var(--ap-quiet);opacity:1}
+.ap-app .ap-section {font-size:14px;font-weight:600;margin:12px 0 7px;padding:0 4px}
+.ap-app .ap-line {display:flex;align-items:center;text-align:left;min-height:56px;width:100%;min-width:0;gap:12px;padding:8px 4px;background:transparent;border-radius:12px}
+.ap-app .ap-line:hover {background:var(--ap-panel)}
+.ap-app .ap-line > .ap-icon {width:34px;color:var(--ap-accent)}
+.ap-app .ap-line-text {min-width:0;display:grid;text-align:start;overflow-wrap:anywhere;gap:1px}
+.ap-app .ap-line-title {font-size:15px;line-height:1.23}
+.ap-app .ap-line-subtitle,.ap-app .ap-muted,.ap-app .ap-caption,.ap-app .ap-empty {font-size:13px;color:var(--ap-quiet)}
+.ap-app .ap-caption,.ap-app .ap-empty {padding:8px 5px}
+.ap-app .ap-empty {padding-top:18px}
+.ap-app .ap-foot {display:flex;flex:none;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px}
+.ap-app .ap-button,.ap-app .ap-primary,.ap-app .ap-fab,.ap-app .ap-chip,.ap-app .ap-chip-static {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;
+  padding:5px 14px;border-radius:22px;min-height:43px;color:var(--ap-accent);background:var(--ap-soft);
+  font-size:14px;font-weight:600;text-align:center;
+}
+.ap-app .ap-primary {background:var(--ap-accent);color:#fff;min-width:72px}
+.ap-app .ap-fab {background:#d8e8ff;color:#103f74;min-height:54px;padding-inline:16px;border-radius:16px;box-shadow:0 3px 7px #30344520}
+.ap-app .ap-chip,.ap-app .ap-chip-static {color:var(--ap-ink);border:1px solid var(--ap-line);background:transparent}
+.ap-app .ap-chip[aria-pressed="true"] {border-color:transparent;background:var(--ap-soft)}
+.ap-app .ap-chips {display:flex;flex-wrap:wrap;gap:4px}
+.ap-app .ap-chips .ap-chip {padding:3px;flex:0 0 35px;min-height:35px}
+.ap-app .ap-input {
+  max-width:100%;min-width:0;width:100%;min-height:44px;padding:10px 11px;margin:3px 0;
+  background:var(--ap-panel);border:1px solid var(--ap-line);border-radius:10px;color:var(--ap-ink);display:block
+}
+.ap-app textarea.ap-input {min-height:140px;resize:vertical}
+.ap-app [aria-invalid="true"] {border-color:#b3261e}
+.ap-app .ap-tabs {display:flex;flex:none;justify-content:space-around;padding:3px 3px 5px;background:var(--ap-panel)}
+.ap-app .ap-tab {display:grid;justify-items:center;align-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:2px 0;background:transparent;color:var(--ap-quiet);font-size:11.5px}
+.ap-app .ap-tab > .ap-icon {width:min(56px,90%);height:27px;border-radius:18px;font-size:17px}
+.ap-app .ap-tab[aria-current] {font-weight:650;color:var(--ap-ink)}
+.ap-app .ap-tab[aria-current] .ap-icon {background:var(--ap-soft);color:var(--ap-accent)}
+.ap-app .ap-title {font-size:26px;font-weight:500;line-height:1.21;padding:10px 0}
+.ap-app .ap-big {font-size:clamp(33px,12cqw,54px);font-variant-numeric:tabular-nums;font-weight:450}
+.ap-app .ap-center {text-align:center}
+.ap-app .ap-avatar {display:inline-grid;place-items:center;width:39px;height:39px;flex:none;color:white;border-radius:50%;background:#415d9e;font-size:17px}
+.ap-app .ap-account {width:31px;height:31px;font-size:14px;background:#4d6684}
+.ap-app .ap-mail-row {display:flex;align-items:stretch;justify-content:space-between;gap:0;border-bottom:1px solid var(--ap-line)}
+.ap-app .ap-mail-row > button {flex:1;min-height:80px;padding:8px 0 8px 2px}
+.ap-app .ap-mail-row .ap-line-text > span:not(:first-child) {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ap-app .ap-unread .ap-line-title {font-weight:700}
+.ap-app .ap-mail-meta {display:grid;justify-items:end;align-content:center;flex:0 0 69px;font-size:11px;color:var(--ap-quiet)}
+.ap-app .ap-subject {display:flex;align-items:center;justify-content:space-between;gap:5px;padding:2px 1px 14px}
+.ap-app .ap-subject h2 {font-size:25px;font-weight:500}
+.ap-app .ap-sender {display:flex;align-items:center;gap:10px}
+.ap-app .ap-sender small {display:block;color:var(--ap-quiet)}
+.ap-app .ap-mail-message {white-space:pre-wrap;overflow-wrap:anywhere;padding:18px 1px 20px;line-height:1.58}
+.ap-app .ap-time-major {font-size:33px;line-height:1.05;font-variant-numeric:tabular-nums}
+.ap-app .ap-time-suffix {font-size:13px;padding-inline-start:6px}
+.ap-app .ap-alarm-row {display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--ap-panel);border-radius:22px;margin:7px 0;padding:4px 10px}
+.ap-app .ap-alarm-time {text-align:left;min-height:78px;background:transparent;padding:8px}
+.ap-app .ap-switch {width:52px;height:31px;flex:none;display:block;background:#dfe3ec;border:2px solid #7b8595!important;border-radius:18px;position:relative}
+.ap-app .ap-switch::after {content:"";position:absolute;width:16px;height:16px;top:5px;left:5px;border-radius:50%;background:#626a79;transition:transform .18s ease}
+.ap-app .ap-switch[aria-checked="true"] {background:var(--ap-accent);border-color:var(--ap-accent)!important}
+.ap-app .ap-switch[aria-checked="true"]::after {background:white;transform:translateX(20px)}
+.ap-app .ap-world-local {display:grid;justify-items:center;gap:10px;padding:14px 0 24px}
+.ap-app .ap-world-local .ap-time-major {font-size:39px}
+.ap-app .ap-zone {display:flex;align-items:center;gap:8px;padding:2px 6px 2px 12px;justify-content:space-between;margin:6px 0;background:var(--ap-panel);border-radius:18px}
+.ap-app .ap-zone > span:nth-child(2) {font-size:16px;margin-inline-start:auto}
+.ap-app .ap-timer-entry,.ap-app .ap-stop-display {text-align:center;margin:5px 0 12px}
+.ap-app .ap-timer-keys,.ap-app .ap-calculator-keys {display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:280px;margin:auto}
+.ap-app .ap-key {text-align:center;min-height:43px;padding:0;background:var(--ap-panel);border-radius:28px!important;font-size:22px}
+.ap-app .ap-timer-ring {display:flex;align-items:center;justify-content:center;flex-direction:column;aspect-ratio:1;border:5px solid #aac7f6;border-radius:50%;margin:6px auto;max-width:225px;width:85%;gap:3px}
+.ap-app .ap-cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;text-align:center;padding-bottom:8px;border-bottom:1px solid var(--ap-line)}
+.ap-app .ap-cal-weekday {font-size:12px;color:var(--ap-quiet);align-self:center;margin:4px 0}
+.ap-app .ap-cal-heading {display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.ap-app .ap-cal-day {min-height:35px;background:transparent;position:relative;border-radius:50%;padding:0;font-size:13px}
+.ap-app .ap-cal-day[aria-current] {background:var(--ap-soft);color:var(--ap-accent)}
+.ap-app .ap-cal-day[aria-pressed] {background:var(--ap-accent);color:white}
+.ap-app .ap-cal-hasevent::after {content:"";background:currentColor;position:absolute;width:3px;height:3px;border-radius:50%;left:calc(50% - 1px);bottom:4px}
+.ap-app .ap-keep-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ap-app .ap-keep-card {display:grid;align-content:start;gap:2px;min-height:85px;background:var(--ap-paper);border:1px solid var(--ap-line)!important;border-radius:10px;text-align:left;overflow-wrap:anywhere;padding:10px}
+.ap-app .ap-keep-card strong,.ap-app .ap-keep-card span {white-space:pre-line}
+.ap-app .ap-keep-card span {font-size:13px}
+.ap-app [data-note-color="cream"] {background:#f9eecd}
+.ap-app [data-note-color="rose"] {background:#f8e0eb}
+.ap-app [data-note-color="green"] {background:#e2ecdc}
+.ap-app [data-note-color="blue"] {background:#dae8f9}
+.ap-app .ap-check-row {display:flex;align-items:center;gap:5px}
+.ap-app .ap-check-row input[type="checkbox"] {width:23px;min-height:23px;flex:none;accent-color:var(--ap-accent)}
+.ap-app .ap-file-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ap-app .ap-file-grid .ap-line {background:var(--ap-panel);border-radius:17px;min-height:46px;padding:4px 8px;gap:4px}
+.ap-app .ap-file-grid .ap-line > .ap-icon {width:26px}
+.ap-app .ap-document {padding:22px 17px;min-height:210px;background:white;border:1px solid var(--ap-line);border-radius:5px;box-shadow:0 3px 12px #262a3b17}
+.ap-app .ap-document h2 {margin-bottom:14px;font-size:19px}
+.ap-app .ap-document p {white-space:pre-wrap;overflow-wrap:anywhere}
+.ap-app.ap-calculator {--ap-paper:#f6f8ff;--ap-panel:#e8eef8}
+.ap-app .ap-calc-main {min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.ap-app .ap-calc-expr,.ap-app .ap-calc-result {text-align:right;padding:5px 6px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ap-app .ap-calc-expr {font-size:31px}
+.ap-app .ap-calc-result {font-size:18px;color:var(--ap-quiet);min-height:32px}
+.ap-app .ap-calculator-keys {grid-template-columns:repeat(4,minmax(0,1fr));margin:0;max-width:none}
+.ap-app .ap-calculator-keys .ap-key {min-height:46px;height:min(9vh,64px);border-radius:33px!important}
+.ap-app .ap-calc-zero {grid-column:span 2}
+.ap-app .ap-calc-op {background:#dce7fb}
+.ap-app .ap-calc-equal {background:#a3c7fa}
+@media (prefers-reduced-motion:reduce){.ap-app .ap-switch::after{transition:none}}
+.px-theme-dark .ap-app {
+  --ap-paper:#171b24; --ap-ink:#e4e8f3; --ap-quiet:#bec6d6; --ap-line:#494f60;
+  --ap-accent:#aecbff; --ap-soft:#26385b; --ap-panel:#272d3c; --ap-ring:#c2d7ff;
+}
+.px-theme-dark .ap-app .ap-primary,.px-theme-dark .ap-app .ap-cal-day[aria-pressed] {color:#10213d}
+.px-theme-dark .ap-app [data-note-color="cream"] {background:#4c4029}
+.px-theme-dark .ap-app [data-note-color="rose"] {background:#492d42}
+.px-theme-dark .ap-app [data-note-color="green"] {background:#313f30}
+.px-theme-dark .ap-app [data-note-color="blue"] {background:#293b54}
+.px-theme-dark .ap-app .ap-document {background:#212b39}
+.px-theme-dark .ap-app .ap-calc-op {background:#364768}
+.px-theme-dark .ap-app .ap-calc-equal {color:#10213d}
+.px-large .ap-app {font-size:18px}
+.px-large .ap-app .ap-line-title,.px-large .ap-app .ap-input {font-size:17px}
+.px-large .ap-app .ap-line-subtitle,.px-large .ap-app .ap-tab,.px-large .ap-app .ap-muted {font-size:14px}

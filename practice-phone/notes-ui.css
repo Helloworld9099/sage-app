@@ -1,0 +1,90 @@
+.practice-notes{--not-accent:#8f6300;--not-surface:#fff;--not-muted:#66666e;--not-line:#e0e0e5;--not-group:#fff;position:relative;isolation:isolate;display:flex;flex:1;min-height:0;overflow:hidden;color:#1b1b20;background:#f2f2f7;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.device:has(#screen .notes-editor),.device:has(#screen .notes-editor) .statusbar{background:#fff}
+.device:has(#screen .practice-notes):not(:has(.notes-editor)),.device:has(#screen .practice-notes):not(:has(.notes-editor)) .statusbar{background:#f2f2f7}
+.notes-main{width:100%;min-height:0;display:flex;flex-direction:column}
+.practice-notes:has(.notes-editor){background:#fff}
+.practice-notes button{background:none;color:inherit;border:0;padding:0;line-height:1.15}
+.practice-notes button:focus-visible,.practice-notes input:focus-visible,.practice-notes textarea:focus-visible{outline:2px solid #9b7321;outline-offset:-2px}
+.practice-notes button:active{color:#8f6300;background:#b78b2115}
+.practice-notes svg{width:22px;height:22px;flex:none}
+.notes-nav{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 10px;flex:none}
+.notes-nav.notes-fold-nav{justify-content:flex-end}
+.notes-actions{display:flex;align-items:center;gap:3px}
+.practice-notes .notes-back,.practice-notes .notes-icon,.practice-notes .notes-done{min-height:44px;color:var(--not-accent);border-radius:24px;font-size:15px;font-weight:550}
+.practice-notes .notes-back{display:flex;align-items:center;min-width:44px;padding-right:9px;max-width:62%;white-space:nowrap}
+.notes-back span{overflow:hidden;text-overflow:ellipsis}
+.notes-back>svg{width:19px;height:19px}
+.practice-notes .notes-icon{min-width:44px;display:grid;place-items:center}
+.practice-notes .notes-circle{background:#85858c10}
+.practice-notes .notes-done{padding:0 10px;background:#f2c83b;color:#2b2100}
+.notes-body{flex:1;min-height:0;overflow:auto;padding:0 14px 10px}
+.practice-notes .notes-large{font-size:clamp(29px,9.4cqi,35px);letter-spacing:-.035em;line-height:1.04;margin:7px 0 14px;font-weight:750}
+.notes-search{display:flex;align-items:center;gap:6px;min-height:40px;margin:0 0 16px;padding:4px 11px;color:#646471;border-radius:14px;background:#e6e6ed}
+.notes-search svg{width:18px;height:18px}
+.notes-search input{width:100%;min-width:0;padding:0;line-height:32px;border:0;color:#1b1b20;background:none;font-size:15px}
+.notes-search input::placeholder{color:#646471}
+.notes-search:focus-within{box-shadow:0 0 0 2px #9b7321}
+.practice-notes .notes-search input:focus-visible{outline:none}
+.practice-notes .notes-subhead{font-size:17px;margin:14px 0 7px 3px;font-weight:720;line-height:1.2}
+.notes-group{background:var(--not-group);border-radius:15px;overflow:hidden}
+.practice-notes .notes-row,.practice-notes .notes-folder-row{text-align:left;width:100%;min-height:54px;padding:9px 12px;display:flex;position:relative}
+.practice-notes .notes-row{flex-direction:column;justify-content:center;gap:4px}
+.notes-swipe-row:not(:last-child):after,.notes-folder-row:not(:last-child):after{content:"";position:absolute;bottom:0;left:12px;right:0;border-bottom:1px solid var(--not-line)}
+.notes-row-title,.notes-row-preview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.notes-row-title{font-size:16px;font-weight:650}
+.notes-row-preview{font-size:12px;color:var(--not-muted);font-weight:400}
+.notes-row-preview span{color:#4a4a51;margin-right:3px}
+.practice-notes .notes-folder-row{align-items:center;gap:8px;min-height:47px;line-height:1.15}
+.notes-folder-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.notes-folder-row svg:first-child{color:var(--not-accent)}
+.notes-folder-row svg:last-child{width:15px;color:#64646e}
+.notes-folder-row small{color:var(--not-muted);font-size:14px}
+.notes-empty{margin:30px 0;text-align:center;color:var(--not-muted);font-size:14px}
+.notes-foot{min-height:45px;display:grid;align-items:center;grid-template-columns:44px 1fr 44px;padding:0 10px;border-top:1px solid #dbdbe2;background:#f4f4f8;flex:none}
+.notes-foot small{text-align:center;color:#4e4e55;font-size:12px}
+.notes-editor{display:flex;flex-direction:column;padding:0 17px 7px}
+.notes-timestamp{color:var(--not-muted);font-size:12px;text-align:center;min-height:26px;margin:6px 0 3px}
+.notes-title-field,.notes-text{color:#1b1b20;border:0;background:transparent;font:inherit;resize:none;outline:none;margin:0;border-radius:5px;padding:0;width:100%}
+.notes-title-field{font-weight:750;font-size:27px;min-height:35px;letter-spacing:-.025em;margin-bottom:5px}
+.notes-text{flex:1;min-height:80px;font-size:16px;line-height:1.47;padding:1px 0 5px}
+.notes-title-field::placeholder,.notes-text::placeholder{color:#707077}
+.notes-edit-tools{display:flex;align-items:center;justify-content:space-around;flex:none;border-top:1px solid var(--not-line);background:#fafafa}
+.notes-scrim{position:absolute;inset:0;background:#1a1a203e;z-index:1}
+.notes-sheet,.notes-menu{background:#f5f5f8;z-index:2;position:absolute;box-shadow:0 7px 28px #211a2960}
+.notes-sheet{inset:auto 0 0;border-radius:22px 22px 0 0;padding:10px 12px 15px;max-height:88%;overflow:auto}
+.notes-sheet header{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}
+.notes-sheet h3{margin:0;font-size:17px}
+.practice-notes .notes-plain{color:var(--not-accent);min-height:44px}
+.practice-notes .notes-plain:disabled{color:#76767d;cursor:default}
+.notes-sheet input{width:100%;margin:5px 0;min-height:42px;border:0;background:#fff;border-radius:10px;padding:8px 10px;color:#1b1b20}
+.notes-sheet small{font-size:11px;color:#7d2828}
+.notes-menu{right:12px;top:48px;border-radius:15px;min-width:167px;overflow:hidden}
+.practice-notes .notes-menu-option{display:flex;min-height:43px;align-items:center;gap:8px;width:100%;text-align:left;padding:0 10px;background:#fff;border-bottom:1px solid var(--not-line)}
+.practice-notes .notes-menu-option:last-child{border:0}
+.practice-notes .notes-destruct{color:#9d262a}
+.device.large .notes-row-title,.device.large .notes-text,.device.large .notes-folder-row,.device.large .notes-search input{font-size:1.18em}
+.device.large .notes-row-preview{font-size:.9em}
+.device.contrast .practice-notes{--not-accent:#533900;--not-muted:#35353b;--not-line:#999}
+.device.borders .practice-notes .notes-icon,.device.borders .practice-notes .notes-back{box-shadow:inset 0 0 0 1px #9b73219c}
+
+.notes-share-sheet {background:#f2f2f7;overscroll-behavior:contain}
+.notes-share-copy {text-align:left;background:#fff;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;margin:8px 0}
+.notes-share-copy p {margin:5px 0;color:#4d4d57;font-size:14px;line-height:1.35}
+.notes-share-copy .notes-share-content {white-space:pre-wrap;max-height:9em;overflow:auto}
+.practice-notes .notes-share-choice,.practice-notes .notes-share-row {width:100%;min-height:44px;padding:7px 12px;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:#25252b}
+.practice-notes .notes-share-choice {justify-content:space-between;border-radius:12px;font-weight:650}
+.notes-share-list {border-radius:13px;overflow:hidden;background:#fff;margin:8px 0}
+.notes-share-row:not(:last-child){border-bottom:1px solid var(--not-line)}
+.notes-share-row small {display:block;font-size:13px;color:var(--not-muted);margin:4px 0 0}
+.notes-share-row svg {color:var(--not-accent)}
+.notes-share-help,.notes-status {color:var(--not-muted);font-size:14px;line-height:1.35;margin:9px 3px}
+.practice-notes .notes-send-copy {display:block;min-height:44px;min-width:80px;border-radius:10px;font-weight:700;background:#005cc5;color:white;margin:8px 0 0 auto;padding:6px 14px}
+.notes-status {position:absolute;z-index:1;bottom:50px;left:8px;right:8px;border-radius:10px;padding:8px 10px;background:#fffae9;color:#443414;border:1px solid #d4b86e;pointer-events:none}
+@media(max-width:360px){.notes-nav{padding-inline:5px}.notes-actions{gap:0}}
+
+.notes-swipe-row {position:relative;display:flex;min-width:0;touch-action:pan-y}
+.notes-swipe-row .notes-row {flex:1 1 0;min-width:0;touch-action:pan-y}
+.practice-notes .notes-row-pin {flex:0 0 60px;min-height:54px;display:grid;place-content:center;gap:1px;
+  color:#fff;background:#8f6300;font-weight:700;font-size:12px}
+.practice-notes .notes-row-pin svg {margin:auto;width:18px;height:18px}
+.practice-notes .notes-row-pin:focus-visible {outline-color:#fff}

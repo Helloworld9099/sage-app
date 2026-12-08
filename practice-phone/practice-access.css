@@ -1,0 +1,55 @@
+/* Learner controls sit outside of the simulated phone. */
+.practice-stage-bar > span[aria-hidden=true] { display:none }
+/* The Exit and Access options buttons are styled with the stage bar in lesson-menu.css. */
+#practiceAccessDialog {
+  box-sizing:border-box; width:min(430px,calc(100% - 24px)); max-width:none;
+  max-height:calc(100dvh - 24px); overflow:auto; margin:auto; padding:20px;
+  border:0; border-radius:24px; background:#fff; color:#24332A;
+  font:1.0625rem/1.45 system-ui,-apple-system,sans-serif; box-shadow:0 24px 60px #14281b40;
+}
+#practiceAccessDialog::backdrop { background:#18301fb3 }
+.pp-access-head { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.pp-access-head h2 { margin:0;font:800 1.35em/1.2 ui-rounded,"SF Pro Rounded",system-ui,sans-serif }
+#practiceAccessDialog p { margin:6px 0 12px }
+#practiceAccessDialog fieldset { min-inline-size:0; margin:14px 0 0; padding:6px 12px 12px; border:2px solid #DFE7DF; border-radius:16px }
+#practiceAccessDialog legend { font:800 1em ui-rounded,"SF Pro Rounded",system-ui,sans-serif;padding:0 6px }
+#practiceAccessDialog label { min-height:48px; display:flex; align-items:center; gap:12px }
+#practiceAccessDialog label input { width:22px;height:22px;flex:none;accent-color:#2E7D3B }
+#practiceMotionNote { font-size:.9em;color:#52645A }
+#practiceAccessActions { display:grid;gap:8px }
+#practiceAccessDialog button {
+  min-height:48px;margin:0;padding:8px 14px;color:#24332A;
+  border:2px solid #C9D6CA;border-radius:14px;background:#fff;text-align:start;font:inherit;font-weight:750;box-shadow:0 2px 0 #C9D6CA;
+}
+#practiceAccessDialog button:active { transform:translateY(2px);box-shadow:none }
+#practiceAccessClose { color:#fff!important;background:#2E7D3B!important;border-color:#2E7D3B!important;box-shadow:0 3px 0 #1F5A2A!important }
+#practiceAccessClose { white-space:nowrap }
+/* An inset, double-tone focus ring also reads on dark app surfaces. */
+#device :focus-visible,#practiceStage :is(button,a,input):not(.sg-app *):focus-visible {
+  outline:3px solid #ffbf47;outline-offset:-3px;
+  box-shadow:inset 0 0 0 5px #303632;
+}
+#device [tabindex="-1"]:focus-visible { outline-offset:-2px }
+#practiceStage > .phone-shell > .hardware:focus-visible {
+  outline-offset:-2px;background:#fff8;
+}
+#device.large { font-size:1.12rem }
+#device.large :is(.row,.top button,.bubble,.composer input,.search,.picker-caption,.drawer-option,.a11y-list button) { font-size:1.05rem; line-height:1.32 }
+#device.large .app .label { font-size:.875rem;line-height:1.22;white-space:normal;overflow-wrap:anywhere }
+#device.large .top h2 { overflow-wrap:anywhere }
+#device.large .coaching .lesson { max-height:min(62dvh,350px);overflow-y:auto }
+#device.large .coaching.open .lesson { pointer-events:auto }
+.pp-large-text :is(#practiceAccessTrigger,#returnToLessons) { font-size:1.1rem }
+.pp-large-text #practiceAccessDialog { font-size:1.15rem }
+.pp-reduce-motion :is(#device,#device *,#practiceStage button),
+#device.reduce,#device.reduce * { animation:none!important;transition:none!important;scroll-behavior:auto!important }
+@media (prefers-reduced-motion:reduce) {
+  #device,#device *,#practiceStage button { animation:none!important;transition:none!important;scroll-behavior:auto!important }
+}
+@media (forced-colors:active) {
+  #device :focus-visible,#practiceStage :is(button,a,input):not(.sg-app *):focus-visible { outline-color:Highlight;box-shadow:none }
+}
+/* The Spotlight background is a static silhouette, not another set of controls. */
+.spot-background .home-dots>[data-decoration] { display:grid;place-items:center;width:36px;height:40px }
+.spot-background .home-dots>[data-decoration]>span { width:7px;height:7px;border-radius:50%;background:#fff8 }
+.spot-background .home-dots>[aria-current=page]>span { width:8px;height:8px;background:white }

@@ -1,0 +1,61 @@
+/* Keep the simulated handset inside the browser's usable viewport. */
+@media (max-width:690px), (orientation:landscape) and (max-height:550px) and (max-width:1000px) {
+  :root {
+    --pp-safe-top:env(safe-area-inset-top,0px);
+    --pp-safe-bottom:env(safe-area-inset-bottom,0px);
+    --pp-edge-left:max(18px,env(safe-area-inset-left,0px));
+    --pp-edge-right:max(18px,env(safe-area-inset-right,0px));
+  }
+  html,body {margin:0;overflow-x:clip}
+  main {display:block;min-height:0;padding:0}
+  .phone-shell {box-sizing:border-box;width:100%;margin-inline:auto;padding-inline:var(--pp-edge-left) var(--pp-edge-right)}
+  #device {
+    max-width:none;min-height:0;height:var(--pp-visible-height,100dvh);
+    --nav-height:max(40px,calc(var(--pp-safe-bottom) + 23px));
+  }
+  /* Invisible hardware hitboxes must stay outside the display. */
+  .phone-shell>.hardware {width:18px;height:48px}
+  .phone-shell>.hardware.power {right:calc(var(--pp-edge-right) - 18px);height:58px}
+  .phone-shell>.hardware.vol-up,.phone-shell>.hardware.vol-down {left:calc(var(--pp-edge-left) - 18px)}
+  .phone-shell>.hardware span {width:6px}
+  #statusbar {height:calc(39px + var(--pp-safe-top));padding-top:var(--pp-safe-top)}
+  #statusbar .island {top:calc(7px + var(--pp-safe-top))}
+  #lockScreen {padding-top:max(39px,calc(36px + var(--pp-safe-top)));padding-bottom:var(--pp-safe-bottom)}
+  #lockScreen .lock-status {top:var(--pp-safe-top)}
+  #lockCameraView {padding-top:var(--pp-safe-top);padding-bottom:var(--pp-safe-bottom)}
+  #system.control-center .cc-top {padding-top:max(12px,var(--pp-safe-top))}
+  #device :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=number],input[type=password],textarea,select) {font-size:max(16px,1em)}
+  #device .thread {min-height:0}
+  #device .composer {flex:none}
+  #device .screen :is(.list,.extra,.native-body) {overscroll-behavior:contain}
+  #device .picker {overscroll-behavior:contain}
+  .spot-key,.lock-shortcuts button,.home-dots button { -webkit-tap-highlight-color:transparent }
+  /* Move essential controls higher if the browser has opened its text keyboard. */
+  #device.keyboard-visible {
+    --nav-height:34px;
+    --pp-safe-bottom:0px;
+  }
+  #device.keyboard-visible .coaching {visibility:hidden;pointer-events:none}
+  #device.keyboard-visible .composer .draft {max-height:78px;overflow:clip}
+  #device.keyboard-visible .composer .draft .art {width:100%;height:78px;object-fit:contain}
+  #device.keyboard-visible .thread {padding-block:5px}
+}
+@media (max-width:360px) {
+  #device .apps {column-gap:3px;padding-inline:8px}
+  #device .app .label {font-size:10px}
+  .home-widgets {gap:7px;padding-inline:9px}
+  .home-widget {padding:7px}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:1000px) {
+  .phone-shell {max-width:550px}
+  #device {border-radius:16px}
+  .phone-shell>.hardware.vol-up {top:64px}
+  .phone-shell>.hardware.vol-down {top:113px}
+  .phone-shell>.hardware.power {top:88px}
+}
+@media (max-height:550px) {
+  /* Short Home Screens may scroll. Spotlight is still available from the
+     stationary top-left status area, outside that scroll container. */
+  .device.home .screen {touch-action:pan-y;overscroll-behavior:contain}
+  .device.home .home-page-panel {touch-action:pan-y}
+}

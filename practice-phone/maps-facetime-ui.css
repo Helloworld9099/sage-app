@@ -1,0 +1,114 @@
+/* Inspired by Apple’s iOS 26 guides; all map and contact data is fictional. */
+[data-mf-page] .mf-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+[data-mf-page] [hidden]{display:none!important}
+[data-mf-page] .mf-glyph{display:inline-grid;place-items:center;flex:none}
+[data-mf-page] .mf-glyph svg{width:21px;height:21px}
+[data-mf-page] button:focus-visible,[data-mf-page] input:focus-visible{outline:2px solid #0674dc;outline-offset:1px}
+[data-mf-page="maps"] .native-body{
+  padding:0;background:#e7eddf;position:relative;overscroll-behavior:contain
+}
+[data-mf-page="maps"] .mf-map{display:flex;flex-direction:column;min-height:100%}
+[data-mf-page="maps"] .mf-map .sample-map{
+  width:100%;display:block;flex:1 0 259px;position:relative;min-height:259px;border:0;border-radius:0;padding:0;margin:0;
+  background:#e7eadf;overflow:hidden
+}
+[data-mf-page="maps"] .mf-map .sample-map svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-mf-page="maps"] .mf-map .sample-map svg text{font-size:inherit;fill:inherit;stroke:inherit;stroke-width:inherit}
+[data-mf-page="maps"] .mf-map .sample-map svg text:nth-child(1){font-size:inherit}
+[data-mf-page="maps"] .mf-map .sample-map svg>text{font-size:16px;fill:#495950;stroke:#e7eadf;stroke-width:3px;paint-order:stroke}
+[data-mf-page="maps"] .mf-map-tag{
+  position:absolute;top:10px;left:10px;font-size:10px;letter-spacing:.1em;font-weight:850;
+  padding:6px 8px;background:#ffffffed;color:#32423b;border-radius:22px;border:1px solid #98aea599
+}
+[data-mf-page="maps"] .mf-map-sheet{
+  --mf-sheet:#f6fbf5eb;
+  position:relative;z-index:1;margin-top:-19px;border-radius:25px 25px 0 0;padding:16px 11px 6px;
+  border-top:1px solid #fff;box-shadow:0 -6px 25px #466d4e21;background:var(--mf-sheet);
+  backdrop-filter:blur(14px);min-width:0
+}
+[data-mf-page="maps"] .mf-map-sheet::before{content:"";position:absolute;left:calc(50% - 17px);top:6px;background:#afb9b2;width:34px;height:4px;border-radius:20px}
+[data-mf-page="maps"] .mf-map-sheet .pu-search{background:#e6ede8;border:1px solid #d5e2d6;margin:3px 0 9px}
+[data-mf-page="maps"] .mf-map-sheet h3{font-size:21px;line-height:1.12;margin:3px 0 7px}
+[data-mf-page="maps"] .mf-find-nearby{border-radius:13px;overflow:hidden;background:#fff}
+[data-mf-page="maps"] .mf-find-nearby .row{border-radius:0;padding:5px 8px 5px 10px;min-height:44px}
+[data-mf-page="maps"] .mf-map-disclaimer{margin:6px 1px 2px;color:#46584e;font-size:11px}
+[data-mf-page="maps"] .mf-map-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:4px}
+[data-mf-page="maps"] .mf-map-sheet-head h3{margin:0;overflow-wrap:anywhere}
+[data-mf-page="maps"] .mf-map-sheet .mf-close,[data-mf-page="facetime"] .mf-new-call-head .mf-close{
+  display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:#dfe8e2;color:#1b3427
+}
+[data-mf-page="facetime"] .mf-new-call-head .mf-close{background:#44484f;color:#fff}
+[data-mf-page] .mf-close svg{width:21px;height:21px}
+[data-mf-page="maps"] .mf-map-address{font-size:13px;color:#4d6055;margin:0 0 4px}
+[data-mf-page="maps"] [data-a="mapRoute"]{display:flex!important;gap:7px;justify-content:center;align-items:center}
+[data-mf-page="maps"] .mf-travel-mode{
+  display:flex;align-items:center;gap:5px;width:max-content;margin:4px 0 7px;padding:5px 11px;
+  border-radius:24px;background:#e5edfd;color:#174b92;font-size:13px
+}
+[data-mf-page="maps"] .mf-travel-mode svg{width:20px;height:20px}
+[data-mf-page="maps"] .mf-endpoints{display:grid;gap:0;background:#e7eee8;border-radius:13px;padding:2px 9px;margin-bottom:7px}
+[data-mf-page="maps"] .mf-endpoints span:not(.mf-glyph){display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px}
+[data-mf-page="maps"] .mf-endpoints span:first-child:not(.mf-glyph){border-bottom:1px solid #cbd6ce}
+[data-mf-page="maps"] .mf-endpoints i{width:12px;height:12px;margin:0 4.5px;background:#1475de;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #5296da}
+[data-mf-page="maps"] .mf-endpoints .mf-glyph{color:#116bce}
+[data-mf-page="maps"] .mf-route-card{background:#dcecf7;border-radius:15px;padding:8px 8px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+[data-mf-page="maps"] .mf-route-time strong,[data-mf-page="maps"] .mf-route-time small{display:block}
+[data-mf-page="maps"] .mf-route-time strong{font-size:23px;line-height:1}
+[data-mf-page="maps"] .mf-route-time small{font-size:11px;color:#40566b;margin-top:3px}
+[data-mf-page="maps"] .mf-map-sheet .mf-go{margin:0;width:auto;min-width:56px;background:#147944;border:0;color:white;border-radius:20px;text-align:center}
+[data-mf-page="maps"] .mf-map-sheet ol{padding-left:21px;margin:7px 0 10px;font-size:13px;line-height:1.42}
+[data-mf-page="maps"] .mf-map-sheet [data-a="mapEnd"]{width:100%;border-radius:18px;font-weight:750;color:#9d2a31;background:#f8e3e3;border:0}
+[data-mf-page="facetime"]{
+  --mf-ft-paper:#121417;--mf-ft-ink:#fafbfc;--mf-ft-sub:#d1d4d7;
+  background:var(--mf-ft-paper);color:var(--mf-ft-ink)
+}
+[data-mf-page="facetime"] .big{color:var(--mf-ft-ink);font-size:32px}
+[data-mf-page="facetime"] .native-body{gap:9px;padding:3px 10px 6px;position:relative;background:var(--mf-ft-paper)}
+[data-mf-page="facetime"] .mf-video-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+[data-mf-page="facetime"] .mf-video-card{
+  min-width:0;position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:start;align-content:stretch;
+  min-height:171px;padding:11px 8px 9px;border:1px solid #ffffff28;border-radius:20px;
+  background:radial-gradient(ellipse at 62% 45%,#65494e,#33252e 72%);color:white;text-align:left
+}
+[data-mf-page="facetime"] .mf-video-card:nth-child(even){background:radial-gradient(ellipse at 52% 40%,#355e62,#243337 76%)}
+[data-mf-page="facetime"] .mf-video-card:hover{border-color:#a9cfbf}
+[data-mf-page="facetime"] .mf-video-card:focus-visible,[data-mf-page="facetime"] .mf-new-call:focus-visible{outline-color:#c3ffda;outline-offset:-3px}
+[data-mf-page="facetime"] .mf-video-name{font-size:15px;line-height:1.1;align-self:start;overflow-wrap:anywhere}
+[data-mf-page="facetime"] .mf-video-avatar{
+  width:58px;height:58px;border-radius:50%;align-self:center;justify-self:center;
+  display:grid;place-items:center;font-size:26px;font-weight:740;color:#2d2530;
+  background:linear-gradient(145deg,#f3cbd6,#b497bf);box-shadow:0 0 0 1px #ffffff49
+}
+[data-mf-page="facetime"] .mf-video-card:nth-child(even) .mf-video-avatar{background:linear-gradient(145deg,#c6f2dd,#92becd);color:#18323d}
+[data-mf-page="facetime"] .mf-video-caption{align-self:end;font-size:11px;color:#f0ebef;max-width:calc(100% - 32px)}
+[data-mf-page="facetime"] .mf-video-glyph{
+  display:grid;place-items:center;position:absolute;right:7px;bottom:7px;width:34px;height:34px;
+  border-radius:50%;background:#ffffff29;color:white
+}
+[data-mf-page="facetime"] .mf-video-glyph svg{width:19px;height:19px}
+[data-mf-page="facetime"] .mf-video-foot{margin-top:auto;display:grid;justify-items:center;gap:4px;padding:8px 0 0}
+[data-mf-page="facetime"] .mf-new-call{
+  display:flex;align-items:center;gap:5px;background:#36da67;color:#073219;
+  border:0;min-height:44px;border-radius:30px;padding:5px 15px;font-size:15px;font-weight:730
+}
+[data-mf-page="facetime"] .mf-new-call svg{width:20px;height:20px}
+[data-mf-page="facetime"] .mf-facetime-note{font-size:11px;line-height:1.25;text-align:center;color:var(--mf-ft-sub);margin:3px 0}
+[data-mf-page="facetime"] .mf-new-call-panel{background:#282b31;border:1px solid #41454c;border-radius:18px;padding:7px 9px}
+[data-mf-page="facetime"] .mf-new-call-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-mf-page="facetime"] .mf-new-call-head h3{font-size:17px}
+[data-mf-page="facetime"] .mf-call-to{display:flex;min-height:46px;align-items:center;gap:7px;color:#d7d9dd;font-size:13px}
+[data-mf-page="facetime"] .mf-call-to input{border:0;border-radius:11px;min-width:0;width:100%;min-height:42px;padding:0 6px;background:#353a41;color:white;font-size:16px}
+[data-mf-page="facetime"] .mf-call-to input::placeholder{color:#d0d3d7;opacity:1;font-size:13px}
+[data-mf-page="facetime"] .mf-no-contact{font-size:13px;color:var(--mf-ft-sub);margin:5px 0}
+[data-mf-page="facetime"] .mf-choosing-contact .mf-video-card{min-height:123px}
+[data-mf-page="facetime"] .mf-choosing-contact .mf-video-avatar{width:40px;height:40px;font-size:20px}
+[data-mf-page="facetime"] .pu-video-call{
+  background:radial-gradient(ellipse at 50% 28%,#393d45,#17181d 66%)!important;
+  margin:0;border-radius:0;padding:16px 11px 13px
+}
+[data-mf-page="facetime"] .pu-video-call .callbox .person{box-shadow:0 0 0 19px #bcd1ff14;background:#586482}
+[data-mf-page="facetime"] .pu-video-call .tile-grid{border-radius:30px;background:#2e333b94;padding:6px}
+[data-mf-page="facetime"] .pu-video-call .tile-grid button{border-radius:24px}
+[data-mf-page="facetime"] .mf-call-badge{margin:0 0 27px;font-size:10px;font-weight:720;letter-spacing:.14em;color:#dce2f3}
+.device.contrast [data-mf-page="maps"] .mf-map-sheet{--mf-sheet:#fff}
+.device.large [data-mf-page] .mf-map-disclaimer,.device.large [data-mf-page] .mf-facetime-note{font-size:15px}

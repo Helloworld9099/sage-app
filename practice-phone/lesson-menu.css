@@ -1,0 +1,95 @@
+/* The practice stage around the iPhone simulator. SAGE's own controls (Exit,
+   Access options, lesson coaching) sit outside the simulated phone so learners
+   can always tell SAGE navigation apart from the practice phone's own buttons. */
+body {background:#f6f4ee}
+body:has(> main > #practiceStage:not([hidden])) {background:#EEF3EA}
+main:has(#lessonMenu:not([hidden])),main:has(#practiceStage:not([hidden])) {grid-template-columns:minmax(0,1fr)}
+.practice-stage {
+  --pp-stage-chrome:60px;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);align-items:start;
+  justify-self:center;width:min(100%,468px);
+}
+.practice-stage-bar {
+  grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:4px 14px;
+  color:#24332A;font:400 1rem/1.3 system-ui,-apple-system,sans-serif;
+}
+#returnToLessons,#practiceAccessTrigger {
+  display:inline-flex;align-items:center;gap:5px;min-height:48px;margin:0;padding:4px 14px;flex:none;
+  border:2px solid #C9D6CA;border-radius:14px;background:#fff;color:#24332A;box-shadow:0 2px 0 #C9D6CA;
+  font:800 1rem/1.1 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;touch-action:manipulation;
+}
+#returnToLessons {padding-left:10px}
+#returnToLessons svg {width:20px;height:20px;flex:none}
+#returnToLessons:hover,#practiceAccessTrigger:hover {background:#F4FAF0}
+#returnToLessons:active,#practiceAccessTrigger:active {transform:translateY(2px);box-shadow:none}
+.sg-stage-label {display:flex;align-items:center;gap:6px;min-width:0;margin:0;color:#286536;font:800 .95rem/1.15 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;text-align:start}
+.sg-stage-label svg {width:22px;height:22px;flex:none;color:#388A45}
+.sg-stage-label span {display:grid;min-width:0}
+.sg-stage-label small {color:#52645A;font:600 .8rem/1.2 system-ui,sans-serif}
+.system-lesson {grid-row:2;margin:0 12px 8px;min-width:0}
+.system-lesson p {margin:0}
+.system-lesson.complete {border-color:#B5E39E;background:#EAF6E3}
+.practice-stage .phone-shell {grid-row:3;justify-self:center;min-height:0}
+.practice-stage:has(#systemLesson:not([hidden])) {--pp-stage-chrome:150px}
+#practiceStage #device {height:min(860px,calc(100svh - 20px - var(--pp-stage-chrome)))}
+@media (max-width:690px), (orientation:landscape) and (max-height:550px) and (max-width:1000px) {
+  main:has(#lessonMenu:not([hidden])) {min-height:100dvh}
+  .practice-stage {width:100%;margin:auto;height:var(--pp-visible-height,100dvh)}
+  .practice-stage-bar {padding:max(4px,var(--pp-safe-top,0px)) max(12px,var(--pp-edge-right,0px)) 4px max(12px,var(--pp-edge-left,0px))}
+  .practice-stage .phone-shell {height:100%;--pp-safe-top:0px}
+  #practiceStage #device {min-height:0;height:100%}
+  #practiceStage:not([style*="--pp-visible-height"]) #device.keyboard-visible {
+    height:min(100%,calc(var(--pp-visible-height,100dvh) - var(--pp-stage-chrome) - env(safe-area-inset-top,0px)));
+  }
+}
+/* Narrow phones: the "practice phone" label becomes a slim line under the buttons. */
+@media (max-width:430px) {
+  .practice-stage-bar {flex-wrap:wrap;row-gap:0;gap:0 6px;min-height:0}
+  .sg-stage-label {order:3;flex:1 0 100%;justify-content:center;padding:1px 0 3px;font-size:.85rem}
+  .sg-stage-label svg {width:16px;height:16px}
+  .sg-stage-label span {display:block;text-align:center}
+  .sg-stage-label small {display:inline;font:inherit;font-weight:600}
+  .sg-stage-label small::before {content:" · "}
+}
+@media (max-width:370px) {
+  .practice-stage-bar {padding-inline:8px}
+  #returnToLessons,#practiceAccessTrigger {padding-inline:9px;font-size:.92rem}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:1000px) {
+  .practice-stage-bar,.system-lesson,.native-lesson {width:min(100%,550px);justify-self:center}
+}
+
+/* Coaching for the four full-simulator library lessons. */
+.native-lesson {grid-row:2;margin:0 12px 8px;min-width:0}
+.native-lesson #nativeTransfer p + p{margin-top:.5rem}
+.native-lesson #nativeTransfer{overflow-wrap:anywhere}
+.practice-stage:has(.native-lesson:not([hidden])) {--pp-stage-chrome:190px;grid-template-rows:auto auto minmax(330px,1fr);height:auto;min-height:var(--pp-visible-height,100dvh)}
+.practice-stage:has(.native-lesson:not([hidden])) #device{height:min(860px,max(350px,calc(100svh - var(--pp-stage-chrome))))}
+@media (max-width:690px), (orientation:landscape) and (max-height:550px) and (max-width:1000px) {
+ .practice-stage:has(.native-lesson:not([hidden])) #device{height:100%;min-height:330px}
+}
+/* Lesson complete: SAGE's completion screen replaces the stage until the learner chooses what's next. */
+.practice-stage.is-complete {height:auto;min-height:100dvh;width:min(100%,760px);grid-template-rows:auto auto}
+.practice-stage.is-complete > :not(.practice-stage-bar):not(#nativeComplete):not(dialog) {display:none!important}
+.practice-stage #nativeComplete {grid-row:2;border-radius:24px}
+
+/* Wide screens: instructions beside the phone instead of above it. */
+@media (min-width:900px) and (min-height:620px) {
+  .practice-stage:has(.native-lesson:not([hidden])):not(.is-complete),
+  .practice-stage:has(#systemLesson:not([hidden])) {
+    width:min(100%,1040px);grid-template-columns:minmax(300px,380px) auto;grid-template-rows:auto minmax(0,1fr);
+    column-gap:clamp(24px,4vw,56px);height:auto;min-height:0;--pp-stage-chrome:76px;
+  }
+  .practice-stage:has(.native-lesson:not([hidden])):not(.is-complete) .practice-stage-bar,
+  .practice-stage:has(#systemLesson:not([hidden])) .practice-stage-bar {grid-column:1 / -1}
+  .practice-stage:has(.native-lesson:not([hidden])):not(.is-complete) .native-lesson,
+  .practice-stage:has(#systemLesson:not([hidden])) .system-lesson {grid-row:2;grid-column:1;align-self:start;margin:24px 0 0;position:sticky;top:16px}
+  .practice-stage:has(.native-lesson:not([hidden])):not(.is-complete) .phone-shell,
+  .practice-stage:has(#systemLesson:not([hidden])) .phone-shell {grid-row:2;grid-column:2}
+  .practice-stage:has(.native-lesson:not([hidden])):not(.is-complete) #device,
+  .practice-stage:has(#systemLesson:not([hidden])) #device {height:min(860px,calc(100svh - 96px))}
+}
+
+/* A note copy sent from Notes into the practice Messages thread. */
+.note-copy-bubble p{margin:.25em 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-copy-bubble small{display:block;margin-top:.3em}

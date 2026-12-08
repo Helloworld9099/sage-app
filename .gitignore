@@ -1,7 +1,14 @@
 node_modules/
 android/
 ios/
-package-lock.json
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
 .DS_Store
+
+# Static website output
 dist/
+.sage-web-*/
 .vercel/

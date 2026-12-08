@@ -1,0 +1,30 @@
+{
+  "name": "sage-practice-phone",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Android and iOS test packaging for the offline SAGE Practice Phone simulator",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs tests/browser/*.test.cjs",
+    "test:unit": "node --test tests/*.test.cjs",
+    "test:browser": "node --test tests/browser/*.test.cjs",
+    "screenshots": "node scripts/capture-screens.cjs docs/screenshots/after",
+    "coverage:scenes": "node scripts/scene-coverage.cjs",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios",
+    "ios:open": "cap open ios",
+    "build:web": "node web/build.mjs",
+    "preview:web": "npm run build:web && python3 -m http.server --bind 127.0.0.1 --directory dist 8000"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

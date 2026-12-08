@@ -1,0 +1,48 @@
+/* Independent system navigation strip and pageable launcher. */
+.device{--nav-height:38px}
+.phone-nav{position:relative;flex:none;height:var(--nav-height);touch-action:none;user-select:none;z-index:4}
+.phone-nav>.indicator{height:100%;touch-action:none}
+.coaching.compact:not(.open){bottom:var(--nav-height)}
+.device.home .screen{touch-action:none}
+@media(max-height:545px){.device.home .screen{touch-action:pan-y}}
+@media(max-width:690px){.device{--nav-height:max(42px,calc(env(safe-area-inset-bottom,0px) + 24px))}.phone-nav>.indicator{padding-bottom:env(safe-area-inset-bottom,0px)}}
+.home-page-panel{flex:1 0 auto;min-height:0;transform:translateX(var(--page-shift,0px));will-change:transform}
+.home-page-tools{justify-content:center;align-items:center;display:flex;gap:3px;margin:auto 0 2px;flex:none}
+.home-dots{display:flex;align-items:center;border-radius:30px;background:#17253573;padding:0 3px}
+.home-dots>button{width:36px;height:40px;padding:0;display:grid;place-items:center;background:none;border:0;color:white;cursor:pointer}
+.home-dots>button>span{width:7px;height:7px;border-radius:100%;background:#fff8}
+.home-dots>button[aria-current=page]>span{background:white;width:8px;height:8px}
+.home-widgets{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:13px 12px 4px}
+.home-widget{border:0;border-radius:23px;aspect-ratio:1.13;display:flex;flex-direction:column;align-items:flex-start;padding:12px;justify-content:center;text-align:left;gap:3px;font:650 14px/1.05 system-ui;box-shadow:0 3px 7px #14243035;cursor:pointer}
+.home-widget strong{font-size:clamp(26px,9vw,39px);font-weight:400}
+.home-widget small{font-size:12px;margin-top:4px}
+.widget-weather{color:#fff;background:linear-gradient(160deg,#265f96,#449bc3)}
+.widget-date{color:#15161a;background:#f9f8f3}
+.widget-date>span{color:#b12b36;font-size:11px;letter-spacing:.04em}
+.tile.books{background:linear-gradient(#ffab42,#f47c14)}.tile.music{background:linear-gradient(#fc6781,#e4264c)}.tile.tips{background:linear-gradient(#ffd44f,#e59802)}
+.new-app .practice-book-button{padding:0;border:0;background:none}
+.practice-book{display:block;text-align:left;padding:18px 16px;min-height:145px;min-width:100px;border-radius:3px 9px 9px 3px;color:#fff9dd;background:#255a52;font:17px Georgia,serif;box-shadow:inset 4px 0 #ffffff32}
+.new-app .sample-track{display:flex;align-items:center;gap:10px;margin-bottom:5px;width:100%;color:#202027;text-align:left;background:#faf9fa}
+.track-art{background:#ce3157;color:white;border-radius:7px;padding:6px 10px}
+.sample-player{margin-top:16px;display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8e9ee;border-radius:15px;font-weight:650}
+.sample-player small{display:block;font-size:12px;font-weight:450;margin-top:3px}
+.sample-tip{border-radius:19px;background:#ffedb2;color:#282111;padding:16px}
+.sample-tip small{font-weight:760;letter-spacing:.035em}
+.app{user-select:none;-webkit-user-select:none}
+.device .home-page-panel.drag-surface{transform:translateX(var(--page-shift,0px))}
+
+@media(min-width:691px){main{grid-template-columns:minmax(0,1fr)}}
+
+/* Gesture-only switcher: wallpaper, centered scene cards, no visible button strip. */
+.device.switching{background:radial-gradient(ellipse at 20% 75%,#896c63 0,transparent 42%),radial-gradient(ellipse at 85% 65%,#46675b 9%,transparent 58%),linear-gradient(151deg,#1d304b,#344e60 54%,#172a31)}
+.switching .switcher{display:flex;align-items:center;height:100%;padding:0}
+.switching .switcher-rail{width:100%;height:82%;padding:0 14.5%;gap:13px;align-items:stretch;scrollbar-width:none;overscroll-behavior:none;touch-action:none;cursor:grab}
+.switching .switcher-rail::-webkit-scrollbar{display:none}
+.switching .switcher-rail.drag-surface{scroll-snap-type:none;cursor:grabbing;transform:none}
+.switching .switch-card{flex:0 0 100%;scroll-snap-align:center;overflow:visible;touch-action:none}
+.switching .switch-card-main{touch-action:none;cursor:inherit}
+.switching .switch-card-main .switch-label{padding:0;min-height:45px;font-size:14px;font-weight:650}
+.switching .switch-label .tile{width:30px;height:30px;box-shadow:0 2px 8px #0b172790}
+.switching .mini-app{display:block;flex:1;padding:0;height:auto;position:relative;overflow:hidden;border-radius:24px;box-shadow:0 13px 38px #0b17278c;border:1px solid #ffffff30;background:#17191e}
+.switching .mini-app iframe{position:absolute;inset:0;border:0;width:140.845%;height:140.845%;transform:scale(.71);transform-origin:0 0;pointer-events:none}
+@media(max-height:545px){.device.home .home-page-tools,.device.home .home-dots{touch-action:none}}

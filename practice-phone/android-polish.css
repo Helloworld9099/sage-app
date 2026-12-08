@@ -1,0 +1,39 @@
+/* V3 appearance layer for the Pixel-style practice phone (android.html). Loaded
+   last. Appearance only: the shell, gestures and lesson checks are unchanged.
+   It keeps Android's own look — round icons, Quick Settings tiles, the
+   punch-hole camera — so it never reads as an iPhone. */
+.px-device {
+  /* An original wallpaper, distinct from the iPhone's: soft overlapping leaves at dawn. */
+  --px-wall:
+    radial-gradient(70% 40% at 18% 20%, #FFD97866 0, #FFD97800 60%),
+    radial-gradient(90% 60% at 110% 70%, #0E9C8E 0 38%, #0E9C8E00 38.5%),
+    radial-gradient(80% 55% at -10% 95%, #43A830 0 40%, #43A83000 40.5%),
+    radial-gradient(60% 40% at 60% 108%, #2E7D24 0 46%, #2E7D2400 46.5%),
+    linear-gradient(165deg, #123B52 0%, #1D5F7A 55%, #2B7F8F 100%);
+  --px-primary: #2F5FBF;
+  border-color: #1D2027; border-radius: 34px; box-shadow: 0 0 0 1px #5A616B, 0 30px 54px -26px #25282B8c;
+}
+.px-display { border-radius: 30px; }
+.px-app-icon { box-shadow: 0 1px 0 #ffffff66 inset, 0 6px 12px -6px #0b162080; transition: transform 160ms cubic-bezier(.22, 1, .36, 1); }
+:active > .px-app-icon { transform: scale(.9); }
+.px-qs-tile { border-radius: 24px; transition: background-color 220ms ease, transform 160ms cubic-bezier(.22, 1, .36, 1); }
+.px-qs-tile:active { transform: scale(.96); }
+.px-settings-row { border-radius: 16px; }
+.px-hardware::before { background: linear-gradient(90deg, #5A616B, #262831); }
+
+/* SAGE's controls above the phone */
+body:has(#androidWorkbench:not([hidden])) { background: #fff; }
+#androidReturn {
+  min-height: 48px; padding: 4px 16px 4px 10px; border: 2px solid var(--sg-line-strong, #DCE0E3); border-radius: 14px; background: #fff; color: var(--sg-ink, #25282B);
+  box-shadow: 0 3px 0 var(--sg-line-strong, #DCE0E3); font: 400 1.02rem/1.1 var(--sg-font-display); letter-spacing: .03em;
+}
+#androidReturn svg { color: #8B929A; stroke-width: 2.8; }
+#androidReturn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--sg-line-strong, #DCE0E3); }
+.android-workbar .sg-stage-label { color: var(--sg-deep, #287B32); font: 400 .95rem/1.15 var(--sg-font-display); letter-spacing: .03em; }
+.android-workbar .sg-stage-label svg { color: var(--sg-leaf, #58BE42); }
+.android-workbar .sg-stage-label small { color: var(--sg-ink-soft, #5F6670); font: 400 .8rem/1.2 var(--sg-font); letter-spacing: 0; }
+.android-workbench:not([hidden]) > :is(.android-workbar, .android-guide) { animation: sg-rise 380ms cubic-bezier(.22, 1, .36, 1) both; }
+.android-workbench:not([hidden]) > #androidDevice { animation: pp-phone-in 520ms cubic-bezier(.22, 1, .36, 1) 60ms both; }
+@keyframes pp-phone-in { from { transform: translateY(26px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.pp-reduce-motion .android-workbench > * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .android-workbench > * { animation: none !important; } }

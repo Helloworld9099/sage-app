@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "echo 'No web dependencies to install'",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "dist"
+}
