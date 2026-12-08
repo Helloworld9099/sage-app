@@ -304,11 +304,33 @@ button.sg-set-row:hover { background: #F7F8F9; }
 .sg-set-row .sg-switch-text { font-size: 1em; }
 .sg-app .sg-set-row :is(.sg-switch-text, .sg-row-text) strong { font: 400 1.05em/1.3 var(--sg-font); letter-spacing: 0; }
 .sg-set-row.sg-switch { min-height: 4rem; padding: .5rem .1rem; }
-.sg-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.6rem; padding: .3rem .1rem; cursor: pointer; list-style: none; }
+/* Native disclosures stay usable even in webviews without animated details. */
+.sg-faq-item { min-inline-size: 0; }
+.sg-faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: .85rem;
+  min-block-size: 4.25rem; padding: .75rem .65rem; cursor: pointer; list-style: none;
+  font-size: 1.05em; line-height: 1.4; overflow-wrap: anywhere; border-radius: 12px;
+  scroll-margin-block: 1rem calc(var(--sg-nav-h) + 1rem);
+}
 .sg-faq-item summary::-webkit-details-marker { display: none; }
-.sg-faq-item summary .sg-icon { color: #B9C0C6; transition: transform var(--sg-t-base) var(--sg-ease); }
+.sg-faq-item summary:focus-visible { outline: 2px solid var(--sg-sky-deep); outline-offset: -3px; }
+.sg-faq-item summary .sg-icon { flex: none; color: var(--sg-ink-soft); transition: transform 320ms ease-in-out; }
 .sg-faq-item[open] summary .sg-icon { transform: rotate(90deg); }
-.sg-faq-item p { padding: 0 .1rem 1rem; color: var(--sg-ink-soft); line-height: 1.5; }
+.sg-faq-item p { margin: 0; max-inline-size: 62ch; padding: 0 .65rem 1.1rem; color: var(--sg-ink-soft); line-height: 1.6; overflow-wrap: anywhere; }
+
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .sg-faq-item { interpolate-size: allow-keywords; }
+  .sg-faq-item::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size 320ms ease-in-out, content-visibility 320ms allow-discrete;
+  }
+  .sg-faq-item[open]::details-content { block-size: auto; }
+  .pp-reduce-motion .sg-faq-item::details-content { transition: none; }
+}
+.pp-reduce-motion .sg-faq-item summary .sg-icon { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sg-faq-item::details-content, .sg-faq-item summary .sg-icon { transition: none; }
+}
 .sg-version { color: var(--sg-ink-faint); text-align: center; font-size: .8em; }
 
 /* ---------- Device picker dialog ---------- */
