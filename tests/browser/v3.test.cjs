@@ -135,3 +135,36 @@ test('Help shows titles only, and the practice tab opens free exploration', {ski
   assert.equal(await page.eval('document.querySelector("#practiceStage").hidden'), false);
   await page.close();
 });
+
+test('Settings FAQ has larger keyboard-operated disclosures on both phones', {skip}, async () => {
+  for (const [url, width] of [['/index.html?device=iphone#settings', 320], ['/android.html#settings', 1100]]) {
+    const page = await open(url, {}, {width, mobile: width < 900});
+    const selector = '.sg-faq-item:first-child';
+    const height = () => page.eval('document.querySelector(' + JSON.stringify(selector) + ').offsetHeight');
+    try {
+      assert.equal(await page.eval('document.querySelector("#sgSetHelp").textContent'), 'FAQ');
+      assert.equal(await page.eval('document.querySelectorAll(".sg-faq-item:not([open])").length'), 5);
+      const closed = await height();
+      assert.ok(closed >= 64);
+      await page.eval('document.querySelector(".sg-faq-item summary").focus()');
+      await page.key('Enter');
+      assert.equal(await page.eval('document.querySelector(".sg-faq-item").open'), true);
+      if (await page.eval('CSS.supports("interpolate-size: allow-keywords") && CSS.supports("selector(details::details-content)")')) {
+        const duration = await page.eval('getComputedStyle(document.querySelector(".sg-faq-item"), "::details-content").transitionDuration');
+        assert.match(duration, /0\.32s/);
+      }
+      await sleep(380);
+      assert.ok((await height()) > closed + 24, 'the answer is fully visible');
+      await page.key('Enter');
+      await sleep(380);
+      assert.equal(await page.eval('document.querySelector(".sg-faq-item").open'), false);
+      assert.equal(await height(), closed);
+      await page.media([{name: 'prefers-reduced-motion', value: 'reduce'}]);
+      await page.eval('document.querySelector(".sg-faq-item summary").click()');
+      assert.ok((await height()) > closed + 24, 'reduced motion shows the answer immediately');
+      assert.deepEqual(page.errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+});
