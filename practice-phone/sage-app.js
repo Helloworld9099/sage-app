@@ -362,6 +362,13 @@
 
   /* ---------- Interaction ---------- */
   root.addEventListener('click', event => {
+    const faq = event.target.closest('.sg-faq-toggle');
+    if (faq) {
+      const expanded = faq.getAttribute('aria-expanded') === 'true';
+      faq.setAttribute('aria-expanded', String(!expanded));
+      faq.nextElementSibling.setAttribute('aria-hidden', String(expanded));
+      return;
+    }
     const node = event.target.closest('[data-node]');
     if (node && root.contains(node)) { openPop(node); return; }
     // Opening a lesson page: the tapped control grows into the lesson.

@@ -143,28 +143,52 @@ test('Settings FAQ has larger keyboard-operated disclosures on both phones', {sk
     const height = () => page.eval('document.querySelector(' + JSON.stringify(selector) + ').offsetHeight');
     try {
       assert.equal(await page.eval('document.querySelector("#sgSetHelp").textContent'), 'FAQ');
-      assert.equal(await page.eval('document.querySelectorAll(".sg-faq-item:not([open])").length'), 5);
+      assert.equal(await page.eval('document.querySelectorAll(".sg-faq-toggle[aria-expanded=false]").length'), 5);
       const closed = await height();
       assert.ok(closed >= 64);
-      await page.eval('document.querySelector(".sg-faq-item summary").focus()');
+      await page.eval('document.querySelector(".sg-faq-toggle").focus()');
       await page.key('Enter');
-      assert.equal(await page.eval('document.querySelector(".sg-faq-item").open'), true);
-      if (await page.eval('CSS.supports("interpolate-size: allow-keywords") && CSS.supports("selector(details::details-content)")')) {
-        const duration = await page.eval('getComputedStyle(document.querySelector(".sg-faq-item"), "::details-content").transitionDuration');
-        assert.match(duration, /0\.32s/);
-      }
-      await sleep(380);
+      assert.equal(await page.eval('document.querySelector(".sg-faq-toggle").getAttribute("aria-expanded") === "true"'), true);
+      await sleep(455);
       assert.ok((await height()) > closed + 24, 'the answer is fully visible');
       await page.key('Enter');
-      await sleep(380);
-      assert.equal(await page.eval('document.querySelector(".sg-faq-item").open'), false);
+      await sleep(455);
+      assert.equal(await page.eval('document.querySelector(".sg-faq-toggle").getAttribute("aria-expanded") === "true"'), false);
       assert.equal(await height(), closed);
       await page.media([{name: 'prefers-reduced-motion', value: 'reduce'}]);
-      await page.eval('document.querySelector(".sg-faq-item summary").click()');
+      await page.eval('document.querySelector(".sg-faq-toggle").click()');
       assert.ok((await height()) > closed + 24, 'reduced motion shows the answer immediately');
       assert.deepEqual(page.errors, []);
     } finally {
       await page.close();
     }
+  }
+});
+
+test('opening and closing FAQ keeps the settings column fixed and moves lower rows gradually', {skip}, async () => {
+  for (const [url, width, height] of [['/index.html?device=iphone#settings', 1220, 940], ['/android.html#settings', 1024, 850], ['/index.html?device=iphone#settings', 390, 844]]) {
+    const page = await open(url, {}, {width, height, mobile: width < 900});
+    try {
+      const record = () => page.eval(`(async () => {
+        const row = document.querySelector('.sg-faq-item :is(summary,button)');
+        const column = document.querySelector('#sgView');
+        const next = document.querySelector('.sg-faq-item:nth-child(2)');
+        const sample = () => [column.getBoundingClientRect().x, column.getBoundingClientRect().width, next.offsetTop];
+        const frames = [sample()];
+        row.click();
+        for (let i = 0; i < 34; i++) {
+          await new Promise(requestAnimationFrame);
+          frames.push(sample());
+        }
+        return frames;
+      })()`);
+      for (const direction of [1, -1]) {
+        const frames = await record();
+        assert.ok(frames.every(([x, w]) => Math.abs(x - frames[0][0]) < 1 && Math.abs(w - frames[0][1]) < 1), 'Settings geometry stays fixed: ' + JSON.stringify(frames));
+        assert.ok(direction * (frames.at(-1)[2] - frames[0][2]) > 24, 'the lower row moves vertically');
+        assert.ok(new Set(frames.map(f => f[2])).size >= 10, 'the row slides over multiple frames');
+      }
+      assert.deepEqual(page.errors, []);
+    } finally { await page.close(); }
   }
 });
