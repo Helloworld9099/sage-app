@@ -89,6 +89,7 @@
         '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">FAQ</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
           '<div class="sg-faq-item"><button type="button" class="sg-faq-toggle" data-sg-focus="faq:' + i + '" aria-expanded="false" aria-controls="sgFaqAnswer' + i + '">' +
           '<span>' + esc(q) + '</span>' + icon('next') + '</button><div class="sg-faq-answer" id="sgFaqAnswer' + i + '" aria-hidden="true"><div><p>' + esc(a) + '</p></div></div></div>').join('') + '</div></section>' +
+        (window.SageAccountConfig ? '<section class="sg-set-group" aria-labelledby="sgSetAccount"><h2 id="sgSetAccount" class="sg-sub">Account</h2><div class="sg-set-list"><a class="sg-set-row" href="./account.html?device=' + device + '">Create account or sign in<span class="sg-set-value">' + icon('next') + '</span></a></div></section>' : '') +
         (storageWorks ? '' : storageNote());
     }
 

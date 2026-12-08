@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-practice-device="iphone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account · SAGE</title>
+  <script src="./sage-access.js?v=1"></script>
+  <link rel="stylesheet" href="./sage-ui.css">
+  <link rel="stylesheet" href="./sage-hub.css">
+  <link rel="stylesheet" href="./sage-account.css">
+  <script src="./sage-account-config.js?v=1" defer></script>
+  <script src="./sage-account.js?v=1" defer></script>
+</head>
+<body>
+  <main class="sg-app sg-account-page">
+    <a id="go-back" class="sg-back" href="./index.html#settings">Back to Settings</a>
+    <header class="sg-page-head"><h1 id="account-title" tabindex="-1">Your SAGE account</h1></header>
+    <p id="account-status" role="status"></p>
+    <form id="account-email-form" hidden>
+      <p>We’ll email you a one-time sign-in code. No password needed.</p>
+      <label class="sg-field" for="account-email">Email address
+        <input id="account-email" type="email" autocomplete="email" maxlength="254" required>
+      </label>
+      <button class="sg-btn" type="submit">Send me a code</button>
+      <button class="sg-btn sg-btn-secondary" id="change-mode" type="button">I already have an account</button>
+    </form>
+    <form id="account-code-form" hidden>
+      <p>Enter the code from your SAGE email. It may take a minute to arrive.</p>
+      <label class="sg-field" for="account-code">Email code
+        <input id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
+      </label>
+      <button class="sg-btn" type="submit">Verify code</button>
+      <button class="sg-btn sg-btn-secondary" id="change-email" type="button">Use another email</button>
+      <button class="sg-btn sg-btn-secondary" id="resend-code" type="button">Send a new code</button>
+    </form>
+    <section id="account-signed-in" hidden>
+      <p>Signed in as <strong id="account-identity"></strong>.</p>
+      <button class="sg-btn sg-btn-secondary" id="sign-out" type="button">Sign out</button>
+    </section>
+    <p class="sg-muted">An account is optional. Your practice progress and streaks stay on this device.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.sg-account-page { box-sizing: border-box; width: 100%; max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+.sg-account-page [hidden] { display: none !important; }
+.sg-account-page form { display: grid; gap: .9rem; }
+.sg-account-page section { display: grid; gap: .9rem; }
+.sg-account-page p { line-height: 1.55; }
+.sg-account-page :is(p,strong) { overflow-wrap: anywhere; }
+.sg-account-page input { font: inherit; color: inherit; min-height: 3rem; padding: .55rem .75rem; border: 1px solid #65746c; border-radius: .55rem; }
+.sg-account-page :is(input,button,a):focus-visible { outline: 3px solid #2e7d24; outline-offset: 3px; }
+.sg-account-page #account-status:empty { margin: 0; }
+body:has(> .sg-account-page) { margin: 0; }

@@ -1,0 +1,111 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const {launch, findChrome, sleep} = require('./harness.cjs');
+const skip = !findChrome() && 'Chrome is not installed';
+const root = path.resolve(__dirname, '../..');
+const cfg = require('../../vercel.json');
+const demo = path.join(root, 'dist');
+const mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.ttf':'font/ttf', '.svg':'image/svg+xml'};
+let app, browser, origin;
+const mock = `
+window.supabase = {createClient() {
+  return {auth: {
+    async getSession() { return {data: {session: JSON.parse(sessionStorage.getItem('fixture-session'))}}; },
+    async signInWithOtp(args) { window.lastOtp = args; return {}; },
+    async verifyOtp({email, token}) {
+      if (token !== '123456') return {error: {code: 'otp_expired'}};
+      const session = {user:{email}};
+      sessionStorage.setItem('fixture-session', JSON.stringify(session));
+      return {data:{session}};
+    },
+    async signOut() { sessionStorage.removeItem('fixture-session'); return {}; },
+    onAuthStateChange() {}
+  }};
+}};`;
+test.before(async () => {
+  if (skip) return;
+  assert.ok(fs.existsSync(path.join(demo, 'index.html')), 'run npm run build:web before web-release tests');
+  app = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const pathname = url.pathname;
+    const headers = Object.fromEntries(cfg.headers[0].headers.map(({key,value}) => [key,value]));
+    const old = cfg.redirects.find(x => x.source === pathname);
+    if (old) { res.writeHead(307, {...headers, Location: old.destination + url.search}); res.end(); return; }
+    const requested = pathname === '/' ? '/index.html' : pathname.replace(/^\/practice-phone\//, '/');
+    if (requested === '/vendor/supabase-2.120.0.js') { res.writeHead(200,{...headers,'Content-Type':'text/javascript'});res.end(mock);return; }
+    if (requested === '/sage-account-config.js' && req.headers.cookie?.includes('account-fixture=yes')) {
+      res.writeHead(200,{...headers,'Content-Type':'text/javascript'});
+      res.end("window.SageAccountConfig = {url:'https://test.supabase.co',key:'sb_publishable_fixture'};");return;
+    }
+    const file = path.join(demo, requested);
+    if (!file.startsWith(demo + path.sep)) { res.writeHead(404,headers); res.end(); return; }
+    fs.readFile(file,(error,bytes) => {
+      if (error) { res.writeHead(404,headers); res.end(); return; }
+      res.writeHead(200,{...headers,'Content-Type':mime[path.extname(file)] || 'application/octet-stream','Cache-Control':'no-store'});
+      res.end(bytes);
+    });
+  });
+  await new Promise(resolve => app.listen(0,'127.0.0.1',resolve));
+  origin = 'http://127.0.0.1:' + app.address().port;
+  browser = await launch();
+});
+test.after(async () => { await browser?.close(); app?.close(); });
+
+test('built SAGE keeps the bare homepage and works with enforced CSP and old links', {skip}, async () => {
+  const p = await browser.newPage({width: 390,height: 844});
+  try {
+    await p.goto(origin + '/practice-phone/index.html#learn');
+    assert.equal(await p.eval('location.href'), origin + '/');
+    assert.equal(await p.eval('document.querySelector("#sgView").dataset.view'),'learn');
+    assert.ok(await p.eval('document.querySelectorAll(".sg-node").length') > 100);
+    await p.eval('document.querySelector(".sg-nav-item[data-nav=help]").click()');
+    await sleep(440);
+    assert.equal(await p.eval('document.querySelector("#sgView").dataset.view'),'help');
+    await p.eval('document.querySelector(".sg-nav-item[data-nav=learn]").click()');
+    await sleep(440);
+    assert.equal(await p.eval('location.href'),origin + '/');
+    await p.goto(origin + '/practice-phone/android.html#settings');
+    assert.equal(await p.eval('document.querySelector("#sgView").dataset.view'),'settings');
+    assert.equal(await p.eval('Boolean(document.querySelector("#sgSetAccount"))'),false);
+    await p.eval('document.querySelector(".sg-faq-toggle").click()');
+    assert.equal(await p.eval('document.querySelector(".sg-faq-toggle").getAttribute("aria-expanded")'),'true');
+    await p.goto(origin + '/account.html');
+    assert.match(await p.eval('document.querySelector("#account-status").textContent'),/not available yet/);
+    assert.deepEqual(p.errors,[]);
+  } finally { await p.close(); }
+});
+
+test('optional account UI creates and verifies using provider calls, rejects wrong codes and signs out', {skip}, async () => {
+  const p = await browser.newPage({width: 320,height: 780});
+  try {
+    await p.goto(origin + '/');
+    await p.eval('document.cookie = "account-fixture=yes; Path=/"');
+    await p.goto(origin + '/#settings');
+    await p.goto(origin + '/android.html#settings');
+    assert.equal(await p.eval('document.querySelector("a[href^=\\"./account.html\\"]")?.textContent.trim()'),'Create account or sign in');
+    await p.goto(origin + '/account.html');
+    await sleep(150);
+    await p.eval('document.querySelector("#account-email").value="learner@example.test"; document.querySelector("#account-email-form").requestSubmit()');
+    await sleep(80);
+    assert.equal(await p.eval('window.lastOtp.options.shouldCreateUser'),true);
+    for (const code of ['000000','123456']) {
+      await p.eval('document.querySelector("#account-code").value=' + JSON.stringify(code) + ';document.querySelector("#account-code-form").requestSubmit()');
+      await sleep(80);
+      assert.match(await p.eval('document.querySelector("#account-status").textContent'),code === '000000' ? /not accepted/ : /signed in/);
+    }
+    await p.goto(origin + '/account.html?device=android');
+    await sleep(100);
+    assert.equal(await p.eval('document.querySelector("#account-identity").textContent'),'learner@example.test');
+    await p.eval('document.querySelector("#sign-out").click()');
+    await sleep(80);
+    assert.match(await p.eval('document.querySelector("#account-status").textContent'),/signed out/);
+    await p.eval('document.querySelector("#account-email").value="learner@example.test"; document.querySelector("#account-email-form").requestSubmit()');
+    await sleep(80);
+    assert.equal(await p.eval('window.lastOtp.options.shouldCreateUser'),false);
+    assert.deepEqual(p.errors,[]);
+  } finally { await p.close(); }
+});

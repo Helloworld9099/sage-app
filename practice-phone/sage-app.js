@@ -453,6 +453,14 @@
   window.addEventListener('storage', event => { if (!event.key || event.key.startsWith('sage-android-progress-v1:') || event.key === 'sage-progress-history-v1' || (event.key === UI + STREAK && view.dataset.view === 'progress')) refresh(); });
   if (document.fonts?.ready) document.fonts.ready.then(path.queueTrails);
 
+  // Keep the deployed homepage clean without affecting lesson or Android deep links.
+  const cleanHomeHash = () => {
+    if (location.pathname === '/' && !location.search && /^#(?:learn|home)$/.test(location.hash))
+      history.replaceState(history.state, '', '/');
+  };
+  window.addEventListener('hashchange', cleanHomeHash);
+  cleanHomeHash();
+
   /* ---------- First render ---------- */
   logActiveDay();
   const back0 = takeReturn();
