@@ -18,13 +18,10 @@
     {n: 9, title: 'Troubleshooting and everyday independence', icon: 'wrench', color: '#4F7019', deep: '#3A5411', tint: '#EEF4DC', blurb: 'Wi-Fi, sound, storage, battery, and quiet times.'}
   ];
 
-  // The Android curriculum is smaller, so it is grouped into four honest units.
-  const ANDROID_UNITS = [
-    {n: 0, title: 'Getting around', icon: 'compass', color: '#2E7D3B', deep: '#1E5A29', tint: '#E6F4E1', blurb: 'Find apps and use Quick Settings.', ids: ['find-app', 'flashlight']},
-    {n: 1, title: 'Messages and contacts', icon: 'chat', color: '#4B5FD1', deep: '#3443A0', tint: '#E7EAFB', blurb: 'Send a photo and save a new contact.', ids: ['send-photo', 'save-contact']},
-    {n: 2, title: 'Everyday tools', icon: 'clock', color: '#C7365A', deep: '#962641', tint: '#FBE4EA', blurb: 'Timers, notes, and downloaded files.', ids: ['timer', 'note', 'file']},
-    {n: 3, title: 'Email, web, and maps', icon: 'pin', color: '#8C5B00', deep: '#6A4400', tint: '#FBF0D6', blurb: 'Search email, switch tabs, get directions, and install apps.', ids: ['mail', 'tabs', 'directions', 'install']}
-  ];
+  // Same learning strands and order; the phone controls differ by platform.
+  const ANDROID_UNITS = TOPICS.map(t => ({...t,
+    title: ({3:'Messages and Gmail', 4:'Camera and Google Photos', 5:'Clock, Calendar, and Tasks', 8:'Files, Keep, and sharing'})[t.n] || t.title
+  }));
 
   // Full-simulator activities on the iPhone page that predate the library.
   const IPHONE_INTROS = [
@@ -108,7 +105,7 @@
     {id: 'directions', label: 'Get directions somewhere', icon: 'pin', match: ['directions', 'route', 'get to', 'navigate', 'map'], iphone: [62, 63, 61], android: ['directions']},
     {id: 'install', label: 'Install a new app', icon: 'arrow', match: ['install', 'download an app', 'get an app', 'play store', 'app store'], iphone: [], android: ['install']}
   ];
-  const COMMON = {iphone: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos'], android: ['app', 'photo', 'flashlight', 'timer', 'email', 'contact', 'pdf', 'install']};
+  const COMMON = {iphone: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos'], android: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos', 'install']};
 
   function normalize(value) {
     return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/'/g, '').replace(/[^\p{L}\p{N}-]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -151,10 +148,15 @@
     }
     const matchedProblems = PROBLEMS.filter(p => p.match.some(m => hasPhrase(q, m) || (m.length > 4 && !m.includes(' ') && words(q).some(w => stem(w) === stem(m)))));
     const boosts = new Map();
-    matchedProblems.forEach((p, pi) => (p[device] || []).forEach((id, i) => {
+    matchedProblems.forEach((p, pi) => {
+      const equivalent = device === 'android'
+        ? p.iphone.map(id => docs.find(d => d.iphoneId === id)?.id).filter(Boolean)
+        : [];
+      [...new Set([...(p[device] || []), ...equivalent])].forEach((id, i) => {
       const key = String(id);
       boosts.set(key, Math.max(boosts.get(key) || 0, 40 - pi * 4 - i * 2));
-    }));
+      });
+    });
     const scored = [];
     for (const doc of docs) {
       const map = doc._index || (doc._index = indexDoc(doc));
@@ -211,11 +213,11 @@
 
   function androidCatalog(list = []) {
     return list.map((l, i) => {
-      const unit = ANDROID_UNITS.find(u => u.ids.includes(l.id));
+      const unit = ANDROID_UNITS[l.topic] || ANDROID_UNITS[0];
       return {
-        key: 'a' + l.id, id: l.id, kind: 'android', topic: unit ? unit.n : 0, title: l.title, app: l.app, goal: l.guided,
-        steps: 2, takeaway: '', realPractice: l.real || '', keywords: '', icon: appIcon(l.app), instruction: l.instruction,
-        topicTitle: unit ? unit.title : '', order: (unit ? unit.n : 9) * 1000 + (unit ? unit.ids.indexOf(l.id) : i),
+        key: 'a' + l.id, id: l.id, kind: 'android', topic: unit.n, title: l.title, app: l.app, goal: l.guided,
+        steps: 2, iphoneId: l.iphoneId, takeaway: '', realPractice: l.real || '', guideSteps: l.choices?.map(s => ({text:s[0], app:''})), keywords: '', icon: appIcon(l.app), instruction: l.instruction,
+        topicTitle: unit.title, order: unit.n * 1000 + (l.iphoneId || 200+i),
         body: [l.instruction, l.solo, l.real].join(' ')
       };
     }).sort((a, b) => a.order - b.order);
@@ -277,7 +279,7 @@
   }
 
   function milestones(summary, device) {
-    const counts = device === 'android' ? [1, 3, 6, 11] : [1, 5, 10, 25, 50, 104];
+    const counts = device === 'android' ? [...new Set([1, 3, 5, 6, 10, 11, 25, 50, summary.total])].sort((a,b)=>a-b) : [1, 5, 10, 25, 50, 104];
     const list = counts.filter(n => n <= summary.total).map(n => ({
       key: 'count-' + n, icon: n === 1 ? 'leaf' : n === summary.total ? 'medal' : 'star',
       title: n === 1 ? 'First lesson' : n === summary.total ? 'Every lesson' : n + ' lessons',

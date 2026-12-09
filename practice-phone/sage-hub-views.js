@@ -102,7 +102,7 @@
     function mountGuide(view, snap, id) { // eslint-disable-line no-unused-vars
       const mount = view.querySelector('#sgGuideMount'), l = lessons.find(x => String(x.id) === id);
       if (!mount || !l || !window.SageLessonUI) return;
-      window.SageLessonUI.guide(mount, {title: l.title, lessonId: l.id, device: 'android', real: l.realPractice, actions: [
+      window.SageLessonUI.guide(mount, {title: l.title, lessonId: l.id, device: 'android', real: l.realPractice, steps: l.guideSteps, actions: [
         {label: 'Practice again', icon: 'again', kind: 'secondary', href: '#start-' + encodeURIComponent(l.id)},
         {label: 'Learning path', icon: 'learn', kind: 'ghost', href: '#learn'}
       ]});

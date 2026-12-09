@@ -5,13 +5,13 @@
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#FFFFFF">
 <title>SAGE · Android practice</title>
 <script src="./sage-access.js?v=1"></script>
-<link rel="stylesheet" href="./android-experience.css?v=2"><link rel="stylesheet" href="./device-choice.css?v=2">
+<link rel="stylesheet" href="./android-experience.css?v=3"><link rel="stylesheet" href="./device-choice.css?v=2">
 <link rel="stylesheet" href="./android-shell.css?v=1"><link rel="stylesheet" href="./android-comms.css?v=1"><link rel="stylesheet" href="./android-productivity.css?v=1"><link rel="stylesheet" href="./android-google.css?v=1">
 <link rel="preload" href="./fonts/FredokaOne-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="./fonts/Nunito-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="./sage-ui.css?v=3"><link rel="stylesheet" href="./sage-mascot.css?v=1"><link rel="stylesheet" href="./sage-hub.css?v=5"><link rel="stylesheet" href="./sage-lesson.css?v=3"><link rel="stylesheet" href="./android-polish.css?v=2">
 <script src="./device-choice.js?v=2" defer></script>
 <script src="./android-comms.js?v=1" defer></script><script src="./android-productivity.js?v=1" defer></script><script src="./android-google.js?v=1" defer></script>
-<script src="./android-shell.js?v=1" defer></script><script src="./android-experience.js?v=3" defer></script>
-<script src="./sage-mascot.js?v=1" defer></script><script src="./sage-art.js?v=1" defer></script><script src="./sage-motion.js?v=1" defer></script><script src="./sage-icons.js?v=3" defer></script><script src="./sage-catalog.js?v=7" defer></script><script src="./sage-real-steps.js?v=1" defer></script><script src="./sage-lesson-ui.js?v=3" defer></script><script src="./sage-hub-views.js?v=8" defer></script><script src="./sage-hub-path.js?v=1" defer></script><script src="./sage-account-config.js?v=1" defer></script><script src="./sage-app.js?v=8" defer></script><script src="./native-back.js?v=1" defer></script>
+<script src="./android-shell.js?v=1" defer></script><script src="./android-curriculum.js?v=1" defer></script><script src="./android-experience.js?v=4" defer></script>
+<script src="./sage-mascot.js?v=1" defer></script><script src="./sage-art.js?v=2" defer></script><script src="./sage-motion.js?v=1" defer></script><script src="./sage-icons.js?v=3" defer></script><script src="./sage-catalog.js?v=8" defer></script><script src="./sage-real-steps.js?v=1" defer></script><script src="./sage-lesson-ui.js?v=4" defer></script><script src="./sage-hub-views.js?v=9" defer></script><script src="./sage-hub-path.js?v=1" defer></script><script src="./sage-account-config.js?v=1" defer></script><script src="./sage-app.js?v=9" defer></script><script src="./native-back.js?v=1" defer></script>
 </head>
 <body>
 <main>
@@ -42,6 +42,11 @@
   <details id="androidSteps"><summary><svg class="sg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.6.5 1 1.2 1.1 2V16h5.2v-.3c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg><span id="androidStepsLabel">Show the steps</span></summary><p id="androidInstructions"></p></details>
   <p id="androidFeedback" class="sg-coach-feedback" role="status"></p><button id="androidNext" class="sg-btn" type="button" hidden></button>
   <div id="androidTransfer" hidden><strong>Try it on your phone</strong><p id="androidReal"></p></div>
+ </section>
+ <section id="androidDrill" class="sg-app android-drill" aria-labelledby="androidDrillHeading" hidden>
+  <p id="androidDrillApp" class="sg-coach-phase"></p>
+  <h3 id="androidDrillHeading" tabindex="-1"></h3>
+  <div id="androidDrillActions" role="group" aria-labelledby="androidDrillHeading"></div>
  </section>
  <div id="androidDevice"></div>
  <div id="androidComplete" class="sg-app sg-stage-complete" hidden></div>

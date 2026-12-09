@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const lessons=[
+const legacyLessons=[
  {id:'send-photo',title:'Send a photo',app:'Messages',
   guided:'Send the Garden photo to Maya.',solo:'Send the Lake photo to Luis.',
   instruction:'Open Messages and choose Maya. Tap the photo button beside the message field, select Garden, and check the recipient before you send.',
@@ -57,6 +57,8 @@ const lessons=[
   real:'Find a familiar app in the Play Store and verify the developer name. You can stop before installing.',
   event:'app-installed',tests:[{name:'Pocket Weather'},{name:'Garden Notes'}]}
 ];
+const curriculum=window.SageAndroidCurriculum;
+const lessons=curriculum?[...curriculum.enhance(legacyLessons), ...curriculum.lessons]:legacyLessons;
 window.SageAndroidLessonCatalog=lessons;
 const $=id=>document.getElementById(id);
 if(!$('androidWorkbench'))return;
@@ -87,7 +89,7 @@ function keep(id,state){
 }
 // The SAGE hub reads progress through this, including the in-memory fallback.
 window.SageAndroidProgress={get};
-let lesson=null,solo=false,finished=false,primed=false,phone,origin,misses=0;
+let lesson=null,solo=false,finished=false,primed=false,phone,origin,misses=0,drillStep=0;
 function say(text,kind){
  const f=$('androidFeedback');
  f.textContent=text;f.classList.toggle('is-ok',kind==='ok');f.classList.toggle('is-try',kind==='try');
@@ -96,6 +98,7 @@ function hideComplete(){
  const box=$('androidComplete');
  box.hidden=true;box.replaceChildren();
  $('androidDevice').hidden=false;
+ $('androidDrill').hidden=true;
  $('androidWorkbench').classList.remove('is-complete');
 }
 function nextLesson(){
@@ -108,10 +111,10 @@ function showComplete(){
  const ui=window.SageLessonUI;
  if(!ui){$('androidTransfer').hidden=false;return;}
  const after=nextLesson(),done=lesson;
- $('androidGuide').hidden=true;$('androidDevice').hidden=true;
+ $('androidGuide').hidden=true;$('androidDevice').hidden=true;$('androidDrill').hidden=true;
  $('androidWorkbench').classList.add('is-complete');
  ui.complete($('androidComplete'),{lesson:done.title,real:done.real,badge:'Done on your own',device:'android',
-  takeaway:done.instruction,takeawayTitle:'Remember the steps',
+  takeaway:done.choices?done.choices.map(s=>s[0]).join(' • '):done.instruction,takeawayTitle:'Remember the steps',
   lessonId:done.id,
   actions:[
    {label:'Continue',onClick:()=>back()},
@@ -130,9 +133,16 @@ function round(independent){
  solo=independent;finished=false;primed=false;misses=0;
  if(lesson)keep(lesson.id,solo?'independent':'guided');
  hideComplete();
- window.SageAndroidCommsReset?.();
- if(!phone)phone=window.SageAndroidPhone?.mount($('androidDevice'));
- else phone.reset?.();
+ const drill=Boolean(lesson?.choices);
+ $('androidDevice').hidden=drill;
+ $('androidDrill').hidden=!drill;
+ if(!drill){
+   window.SageAndroidCommsReset?.();
+   if(!phone)phone=window.SageAndroidPhone?.mount($('androidDevice'));
+   else phone.reset?.();
+ }else{
+ }
+ $('androidDevice').inert=drill;
  const guide=$('androidGuide');
  guide.hidden=!lesson;
  if(!lesson){$('androidReturn').focus();return;}
@@ -145,6 +155,7 @@ function round(independent){
  $('androidInstructions').textContent=lesson.instruction;
  say('');$('androidNext').hidden=true;
  $('androidTransfer').hidden=true;$('androidReal').textContent=lesson.real;
+ if(drill){drillStep=loadStep();drawDrill();}
  $('androidGoal').focus({preventScroll:true});
 }
 function open(id,trigger){
@@ -176,21 +187,73 @@ function matches(expected,detail,query=false){
   return key==='query'&&query?normalize(detail.query).includes(value):typeof value==='string'?normalize(detail[key])===normalize(value):detail[key]===value;
  });
 }
+const stepKey=()=> 'sage-android-drill-step-v1:'+lesson.id+':'+(solo?'solo':'guided');
+const stepCache=new Map();
+function loadStep(){
+ if(get(lesson.id)==='completed')return 0;
+ try{
+   const step=Number(stepCache.get(stepKey())??localStorage.getItem(stepKey()));
+   return Number.isInteger(step)&&step>=0&&step<lesson.choices.length?step:0;
+ }catch{return stepCache.get(stepKey())??0;}
+}
+function saveStep(step){
+ try{
+   if(step===null)localStorage.removeItem(stepKey());
+   else localStorage.setItem(stepKey(),String(step));
+   stepCache.delete(stepKey());
+ }catch{
+   if(step===null)stepCache.delete(stepKey());else stepCache.set(stepKey(),step);
+ }
+}
+function drawDrill(focus=false){
+ const panel=$('androidDrill'), actions=$('androidDrillActions'), options=lesson.choices[drillStep];
+ $('androidDrillApp').textContent=lesson.app;
+ $('androidDrillHeading').textContent='Step '+(drillStep+1)+' of '+lesson.choices.length+': Choose what to do next';
+ $('androidInstructions').textContent=options[0];
+ actions.replaceChildren();
+ panel.hidden=false;
+ const offset=(lesson.iphoneId+drillStep+Number(solo))%options.length;
+ for(let i=0;i<options.length;i++){
+   const j=(i+offset)%options.length, button=document.createElement('button');
+   button.type='button';button.className='sg-btn sg-btn-secondary';button.textContent=options[j];
+   button.addEventListener('click',()=>{
+     if(finished||panel.hidden||!lesson?.choices)return;
+     if(j!==0){retry();return;}
+     if(++drillStep===lesson.choices.length){
+       saveStep(null);
+       actions.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+       finish();
+     }else{
+       saveStep(drillStep);
+       say('That’s right. Now choose the next step.','ok');
+       $('androidSteps').open=false;
+       drawDrill(true);
+     }
+   });
+   actions.append(button);
+ }
+ if(focus)$('androidDrillHeading').focus();
+}
+function retry(){
+  misses+=1;
+  say('Not quite. That didn’t finish the task, and nothing real was changed. Check the goal and try again.','try');
+  if(solo&&$('androidSteps').hidden){$('androidSteps').hidden=false;$('androidStepsLabel').textContent='Need a hint? See the steps';}
+  if(!solo&&misses>1)$('androidSteps').open=true;
+}
 window.addEventListener('sage-android-action',event=>{
  const data=event.detail;
- if(!lesson||finished||$('androidWorkbench').hidden)return;
+ if(!lesson||lesson.choices||finished||$('androidWorkbench').hidden)return;
  if(lesson.precedeEvent===data?.type){primed=true;return;}
  if(data?.type!==lesson.event)return;
  const first=solo&&lesson.soloPrecede?lesson.soloPrecede:lesson.precede;
  if(first&&!primed&&matches(first,data)){primed=true;return;}
  if(((first||lesson.precedeEvent)&&!primed)||!matches(lesson.tests[solo?1:0],data,lesson.matchQuery)){
-   misses+=1;
-   say('Not quite. That didn’t finish the task, and nothing real was changed. Check the goal and try again.','try');
-   // On your own, offer the steps once the learner is stuck.
-   if(solo&&$('androidSteps').hidden){$('androidSteps').hidden=false;$('androidStepsLabel').textContent='Need a hint? See the steps';}
-   if(!solo&&misses>1)$('androidSteps').open=true;
+   retry();
    return;
  }
+ finish();
+});
+function finish(){
  finished=true;$('androidSteps').hidden=true;
  if(solo){
   keep(lesson.id,'completed');
@@ -204,7 +267,7 @@ window.addEventListener('sage-android-action',event=>{
   $('androidNext').hidden=false;$('androidNext').focus({preventScroll:true});
  }
  if(solo)$('androidNext').hidden=true;
-});
+}
 window.addEventListener('storage',event=>{if(!event.key||event.key.startsWith(prefix))notify();});
 // Use the same navigation as the simulated phone's Back control.
 window.SagePracticeNativeBack = () => {
@@ -215,7 +278,7 @@ window.SagePracticeNativeBack = () => {
   }
   if (!$('androidWorkbench').hidden) {
     if (!$('androidComplete').hidden) { back(); return true; }
-    if (phone?.back?.()) return true;
+    if (!lesson?.choices && phone?.back?.()) return true;
     back();
     return true;
   }

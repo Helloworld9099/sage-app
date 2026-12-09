@@ -48,7 +48,7 @@ test('unit colours: white icons on faces reach 3:1 and text on edges reaches 4.5
     assert.ok(contrast(c.edge, '#FFFFFF') >= 4.5, hue + ' edge ' + contrast(c.edge, '#FFFFFF').toFixed(2));
   }
   for (let n = -1; n < 10; n += 1) assert.ok(SageArt.unitStyle('iphone', n).face, 'iPhone unit ' + n);
-  for (let n = 0; n < 4; n += 1) assert.ok(SageArt.unitStyle('android', n).face, 'Android unit ' + n);
+  for (let n = 0; n < 10; n += 1) assert.deepEqual(SageArt.unitStyle('android', n), SageArt.unitStyle('iphone', n), 'Android unit ' + n);
 });
 
 test('Sage has eight distinct, well-formed moods and keeps the legacy names working', () => {

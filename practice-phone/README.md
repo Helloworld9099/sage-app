@@ -16,7 +16,7 @@ Open http://localhost:8000. No build, account, API key, or backend is required.
 
 - **Home:** continue a lesson, describe a problem in your own words, start learning, or explore the practice phone.
 - **Practice basics:** send a photo with the guide, then on your own, and use the flashlight on the full practice iPhone.
-- **Learn:** 104 iPhone lessons in 10 topics (or 11 Android lessons in 4 topics), as a lesson path or a searchable list.
+- **Learn:** 104 iPhone lessons and 107 Android lessons across the same 10 learning topics, as a lesson path or a searchable list.
 
 In lessons, the **X** at the top returns to SAGE; on the full practice phones, use **Exit** above the phone. Contacts, photos, messages, calls, and system controls are simulated. This is a standalone SAGE prototype; it does not include the broader SAGE app, personal data, or hosting configuration.
 
@@ -49,7 +49,7 @@ Shared modules:
 
 ## Saved data
 
-All progress stays in the browser or app on this device. The redesign reads and writes the existing records unchanged: `practice-phone-lesson-progress-v2:*`, `practice-phone-skills-complete-v1`, `practice-phone-active-skill-v1`, `sage-android-progress-v1:*`, `sage-practice-device-v1`, and `practice-phone-access-v1`. New, presentation-only keys are kept separate: `sage-progress-history-v1` (completion times recorded from now on, for "Recently finished"), `sage-ui-v1:*` in localStorage (safety note dismissed, list or path view, practice-basics activities finished), and in sessionStorage `sage-ui-v1:return` (where to return after a lesson) plus `sage-ui-v1:guide-mode` and `sage-ui-v1:guide:<device>:<id>` (the real-phone guide's view and step).
+All progress stays in the browser or app on this device. Android drills also save their current step under `sage-android-drill-step-v1:*`. The app reads and writes the existing records unchanged: `practice-phone-lesson-progress-v2:*`, `practice-phone-skills-complete-v1`, `practice-phone-active-skill-v1`, `sage-android-progress-v1:*`, `sage-practice-device-v1`, and `practice-phone-access-v1`. New, presentation-only keys are kept separate: `sage-progress-history-v1` (completion times recorded from now on, for "Recently finished"), `sage-ui-v1:*` in localStorage (safety note dismissed, list or path view, practice-basics activities finished), and in sessionStorage `sage-ui-v1:return` (where to return after a lesson) plus `sage-ui-v1:guide-mode` and `sage-ui-v1:guide:<device>:<id>` (the real-phone guide's view and step).
 
 ## Future enhancement: gentle reminders
 

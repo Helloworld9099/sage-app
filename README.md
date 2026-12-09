@@ -1,6 +1,6 @@
 # SAGE Practice Phone
 
-SAGE is a friendly, offline technology teacher for people learning to use a smartphone. Learners practice on a pretend iPhone or Google Pixel-style Android phone, so nothing they do changes a real phone. There are 104 iPhone lessons in 10 topics, 11 Android lessons, guided and on-your-own practice, and free exploration.
+SAGE is a friendly, offline technology teacher for people learning to use a smartphone. Learners practice on a pretend iPhone or Google Pixel-style Android phone, so nothing they do changes a real phone. Both phones cover the same 104 core skills in 10 topics. Android adds three practice lessons of its own. It keeps 11 full-phone Android activities and teaches the remaining skills with guided, step-by-step drills.
 
 Lessons are hands-on: learners drag real sliders, flip switches, swipe from the screen edges, drag icons into folders, type messages and touch-and-hold, with hints and a “Show me” demonstration when they’re stuck. Sage, the app's leaf character, introduces each step, points, demonstrates and celebrates. See [docs/REDESIGN_V3.md](docs/REDESIGN_V3.md) for the current design, screenshots, motion recordings and test results ([V2](docs/REDESIGN_V2.md) for the previous pass), and [docs/SCENE_COVERAGE.md](docs/SCENE_COVERAGE.md) for how each lesson step is practiced.
 

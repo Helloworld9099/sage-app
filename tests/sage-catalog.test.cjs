@@ -14,7 +14,7 @@ function loadLessons() {
   const window = {};
   window.window = window;
   const context = vm.createContext({window, location: {search: ''}, document: {getElementById: () => null}, console});
-  for (const file of ['lessons-01-20.js', 'lessons-21-40.js', 'lessons-41-60.js', 'lessons-61-80.js', 'lessons-81-100.js', 'simulator-lessons.js', 'android-experience.js']) {
+  for (const file of ['lessons-01-20.js', 'lessons-21-40.js', 'lessons-41-60.js', 'lessons-61-80.js', 'lessons-81-100.js', 'simulator-lessons.js', 'android-curriculum.js', 'android-experience.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
   }
   return {sets: window.SageLessonSets, rounds: window.SageSimulatorLessons.rounds, android: window.SageAndroidLessonCatalog};
@@ -38,11 +38,21 @@ test('every simplified lesson still has a valid answer on every step', () => {
   for (const l of data.sets) for (const s of l.steps) assert.ok(s.actions.includes(s.answer), 'lesson ' + l.id);
 });
 
-test('the Android catalog shows exactly its 11 lessons, each in one unit', () => {
-  assert.equal(android.length, 11);
-  const unitIds = C.ANDROID_UNITS.flatMap(u => u.ids);
-  assert.equal(unitIds.length, 11);
-  assert.deepEqual([...unitIds].sort(), Array.from(data.android, l => l.id).sort());
+test('Android covers every iPhone skill and preserves all existing full-phone lessons', () => {
+  assert.equal(android.length, 107);
+  assert.equal(new Set(android.map(l => l.id)).size, android.length);
+  assert.deepEqual(C.ANDROID_UNITS.map(u => u.n), C.TOPICS.map(u => u.n));
+  const pairs = new Map(android.filter(l => l.iphoneId).map(l => [l.iphoneId, l]));
+  assert.equal(pairs.size, 104);
+  assert.deepEqual(Array.from(iphone, l => l.id).sort((a,b)=>a-b), [...pairs.keys()].sort((a,b)=>a-b));
+  for (const l of iphone) assert.equal(pairs.get(l.id).topic, l.topic, l.title);
+  const legacy = Array.from(data.android).filter(l => !l.choices);
+  assert.deepEqual(legacy.map(l => l.id).sort(), ['send-photo','find-app','save-contact','flashlight','timer','mail','note','file','tabs','directions','install'].sort());
+  assert.ok(legacy.every(l => l.tests.length === 2 && l.event));
+  const drills = Array.from(data.android).filter(l => l.choices);
+  assert.equal(drills.length, 96);
+  assert.ok(drills.every(l => l.choices.length >= 2 && l.choices.every(a => new Set(a).size === 3)));
+  assert.ok(android.every(l => /^[a-z][a-z0-9-]{0,29}$/.test(l.id) && l.realPractice && l.topicTitle));
 });
 
 test('curated problems only point at lessons that exist on that device', () => {
@@ -70,7 +80,7 @@ test('everyday wording finds the right iPhone lessons first', () => {
 
 test('search is honest when nothing matches and stays on the chosen device', () => {
   assert.equal(C.search(iphoneDocs, 'printer', 'iphone').results.length, 0);
-  assert.equal(C.search(android, "My phone won't ring", 'android').results.length, 0);
+  assert.equal(C.search(android, "My phone won't ring", 'android').results[0].id, 'skill-95');
   const results = C.search(android, 'send a photo', 'android').results;
   assert.equal(results[0].id, 'send-photo');
   assert.ok(results.every(r => r.kind === 'android'));
@@ -124,7 +134,10 @@ test('milestones are derived only from completed counts', () => {
   assert.equal(ms.find(m => m.key === 'count-5').earned, true);
   assert.equal(ms.find(m => m.key === 'count-10').earned, false);
   assert.equal(ms.find(m => m.key === 'topic').earned, false);
-  assert.ok(C.milestones({done: 11, total: 11, topicsDone: 4}, 'android').every(m => m.earned));
+  const androidMs = C.milestones({done: 11, total: 107, topicsDone: 4}, 'android');
+  assert.ok(androidMs.find(m => m.key === 'count-11').earned);
+  assert.equal(androidMs.find(m => m.key === 'count-107').earned, false);
+  assert.ok(C.milestones({done: 107, total: 107, topicsDone: 10}, 'android').every(m => m.earned));
 });
 
 test('lesson links keep the existing routes', () => {

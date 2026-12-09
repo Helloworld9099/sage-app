@@ -181,11 +181,10 @@
     violet: {face: '#7C5CD6', edge: '#5A3FB0', soft: '#EEE9FB'}
   };
   const STYLES = {
-    iphone: {'-1': ['green', 'basics'], 0: ['sky', 'nav'], 1: ['orange', 'ease'], 2: ['teal', 'calls'], 3: ['green', 'messages'], 4: ['berry', 'photos'], 5: ['sky', 'time'], 6: ['orange', 'maps'], 7: ['violet', 'safety'], 8: ['teal', 'files'], 9: ['green', 'fix']},
-    android: {0: ['sky', 'nav'], 1: ['green', 'messages'], 2: ['orange', 'time'], 3: ['teal', 'maps']}
+    iphone: {'-1': ['green', 'basics'], 0: ['sky', 'nav'], 1: ['orange', 'ease'], 2: ['teal', 'calls'], 3: ['green', 'messages'], 4: ['berry', 'photos'], 5: ['sky', 'time'], 6: ['orange', 'maps'], 7: ['violet', 'safety'], 8: ['teal', 'files'], 9: ['green', 'fix']}
   };
   function unitStyle(device, n) {
-    const [hue, art] = (STYLES[device === 'android' ? 'android' : 'iphone'] || {})[n] || ['green', 'basics'];
+    const [hue, art] = STYLES.iphone[n] || ['green', 'basics'];
     return {...HUES[hue], hue, art};
   }
   const unitVars = st => '--u:' + st.face + ';--u-edge:' + st.edge + ';--u-soft:' + st.soft;

@@ -250,3 +250,61 @@ test('choosing Android in Settings opens the Android practice phone', {skip}, as
   assert.match(await page.eval('location.pathname'), /android\.html/);
   await page.close();
 });
+
+test('all added Android lessons open and complete both rounds without changing iPhone progress', {skip}, async () => {
+  const page = await open('/android.html#start-skill-12', {
+    'sage-practice-device-v1': 'android',
+    'sage-android-progress-v1:timer': 'completed',
+    'practice-phone-lesson-progress-v2:complete:12': 'keep'
+  }, {width:320,height:640,reducedMotion:true});
+  const out = await page.eval(`(() => {
+    const get = id => document.getElementById(id);
+    const list = window.SageAndroidLessonCatalog.filter(l=>l.choices);
+    const visible = () => !get('androidDrill').hidden && !get('androidWorkbench').hidden;
+    let touched = 0;
+    for (const l of list) {
+      window.SageAndroidExperience.open(l.id);
+      if (!visible() || !get('androidDevice').hidden) throw Error('missing focused drill: '+l.id);
+      for (let round=0;round<2;round++) {
+        const opts = ()=>[...get('androidDrillActions').querySelectorAll('button')];
+        opts().find(b=>b.textContent===l.choices[0][1]).click();
+        if (!get('androidFeedback').textContent.startsWith('Not quite')) throw Error('wrong answer accepted: '+l.id);
+        for (const step of l.choices) {
+          const b = opts().find(x=>x.textContent===step[0]);
+          if (!b) throw Error('step not reachable: '+l.id);
+          b.click();touched++;
+        }
+        if (!round) {
+          if (get('androidNext').hidden) throw Error('no independent round: '+l.id);
+          get('androidNext').click();
+        }
+      }
+      if (get('androidComplete').hidden || localStorage.getItem('sage-android-progress-v1:'+l.id)!=='completed') throw Error('not completed: '+l.id);
+      get('androidReturn').click();
+    }
+    return {count:list.length,touched,legacy:localStorage.getItem('sage-android-progress-v1:timer'),iphone:localStorage.getItem('practice-phone-lesson-progress-v2:complete:12'),wide:document.documentElement.scrollWidth>innerWidth};
+  })()`);
+  assert.equal(out.count, 96);
+  assert.ok(out.touched >= out.count*4);
+  assert.equal(out.legacy, 'completed');
+  assert.equal(out.iphone, 'keep');
+  assert.equal(out.wide, false);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Android drills resume the exact step and real-phone guide keeps the Android route', {skip}, async () => {
+  const page = await open('/android.html#start-skill-12', {'sage-practice-device-v1':'android'});
+  await page.eval(`[...document.querySelectorAll('#androidDrillActions button')].find(b=>b.textContent.includes('Font size')&&b.textContent.startsWith('Open')).click()`);
+  assert.match(await page.eval('document.querySelector("#androidDrillHeading").textContent'), /Step 2 of 3/);
+  await page.goto(origin+'/android.html#start-skill-12');
+  assert.match(await page.eval('document.querySelector("#androidDrillHeading").textContent'), /Step 2 of 3/);
+  await page.goto(origin+'/android.html#guide-skill-12');
+  assert.match(await page.eval('document.querySelector("#sgGuideTitle").textContent'), /Make text larger/);
+  assert.equal(await page.eval('document.querySelectorAll(".sg-steps .sg-step").length'),3);
+  await page.eval('document.querySelector("a[href=\\"#start-skill-12\\"]").click()');
+  await sleep(100);
+  assert.match(await page.eval('document.querySelector("#androidDrillHeading").textContent'), /Step 2 of 3/);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
