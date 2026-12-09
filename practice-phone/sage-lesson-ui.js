@@ -99,6 +99,7 @@
     return '<span class="sg-step-art">' + I.icon(step.app ? 'step' : 'hand') + '</span>';
   }
   function guideSteps(opts) {
+    if (opts.steps?.length) return opts.steps;
     const structured = window.SageRealSteps?.steps(opts.device, opts.lessonId) || [];
     if (structured.length) return structured;
     return String(opts.real || '').split(/(?<=[.!?])\s+/).filter(Boolean).map(text => ({app: '', text}));

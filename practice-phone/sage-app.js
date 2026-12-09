@@ -269,8 +269,8 @@
     if (h === 'progress') return {view: 'progress', nav: 'progress'};
     if (h === 'settings') return {view: 'settings', nav: 'settings'};
     if (h === 'practice') return {view: 'practice'};
-    if (device === 'android' && (m = /^guide-([a-z-]{1,30})$/.exec(h))) return {view: 'guide', id: m[1], nav: 'progress'};
-    if (device === 'android' && (m = /^start-([a-z-]{1,30})$/.exec(h))) return {view: 'start', id: m[1]};
+    if (device === 'android' && (m = /^guide-([a-z][a-z0-9-]{0,29})$/.exec(h))) return {view: 'guide', id: m[1], nav: 'progress'};
+    if (device === 'android' && (m = /^start-([a-z][a-z0-9-]{0,29})$/.exec(h))) return {view: 'start', id: m[1]};
     return {view: 'learn', nav: 'learn'};
   }
   const TITLES = {learn: 'Learn', lessons: 'All lessons', help: 'Help', explore: 'Practice phone', progress: 'My progress', settings: 'Settings', guide: 'On your phone'};

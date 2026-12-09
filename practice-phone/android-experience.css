@@ -48,3 +48,17 @@ body:has(#androidWorkbench:not([hidden])){background:#EEF3EA}
 
 /* SAGE's own Reduce motion setting also calms the practice Android phone. */
 .pp-reduce-motion .px-device *,.pp-reduce-motion .px-device *::before,.pp-reduce-motion .px-device *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+/* Focused Android practice is distinct from the free-explore phone. */
+.android-drill {
+  width: min(100%, 32rem);
+  margin: 0 auto 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid #bed8c2;
+  background: #f4fbf5;
+  border-radius: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.android-drill h3 { margin: .45rem 0 1rem; line-height: 1.25; }
+#androidDrillActions { display: grid; gap: .65rem; }
+#androidDrillActions button { min-height: 48px; max-width: 100%; justify-content: start; text-align: left; white-space: normal; }
+#androidDrill[hidden] { display: none; }
