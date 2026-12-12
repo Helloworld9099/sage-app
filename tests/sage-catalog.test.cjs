@@ -38,10 +38,11 @@ test('every simplified lesson still has a valid answer on every step', () => {
   for (const l of data.sets) for (const s of l.steps) assert.ok(s.actions.includes(s.answer), 'lesson ' + l.id);
 });
 
-test('the Android catalog shows exactly its 11 lessons, each in one unit', () => {
-  assert.equal(android.length, 11);
+test('the Android catalog shows all 108 simulator lessons, each in one unit', () => {
+  assert.equal(android.length, 108);
+  assert.equal(C.ANDROID_UNITS.length, 10);
   const unitIds = C.ANDROID_UNITS.flatMap(u => u.ids);
-  assert.equal(unitIds.length, 11);
+  assert.equal(unitIds.length, 108);
   assert.deepEqual([...unitIds].sort(), Array.from(data.android, l => l.id).sort());
 });
 
@@ -70,7 +71,8 @@ test('everyday wording finds the right iPhone lessons first', () => {
 
 test('search is honest when nothing matches and stays on the chosen device', () => {
   assert.equal(C.search(iphoneDocs, 'printer', 'iphone').results.length, 0);
-  assert.equal(C.search(android, "My phone won't ring", 'android').results.length, 0);
+  assert.equal(C.search(android, "My phone won't ring", 'android').results[0].id, "ringtone-volume");
+  assert.equal(C.search(android, "unicorn marzipan", 'android').results.length, 0);
   const results = C.search(android, 'send a photo', 'android').results;
   assert.equal(results[0].id, 'send-photo');
   assert.ok(results.every(r => r.kind === 'android'));

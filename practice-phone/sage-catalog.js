@@ -18,13 +18,8 @@
     {n: 9, title: 'Troubleshooting and everyday independence', icon: 'wrench', color: '#4F7019', deep: '#3A5411', tint: '#EEF4DC', blurb: 'Wi-Fi, sound, storage, battery, and quiet times.'}
   ];
 
-  // The Android curriculum is smaller, so it is grouped into four honest units.
-  const ANDROID_UNITS = [
-    {n: 0, title: 'Getting around', icon: 'compass', color: '#2E7D3B', deep: '#1E5A29', tint: '#E6F4E1', blurb: 'Find apps and use Quick Settings.', ids: ['find-app', 'flashlight']},
-    {n: 1, title: 'Messages and contacts', icon: 'chat', color: '#4B5FD1', deep: '#3443A0', tint: '#E7EAFB', blurb: 'Send a photo and save a new contact.', ids: ['send-photo', 'save-contact']},
-    {n: 2, title: 'Everyday tools', icon: 'clock', color: '#C7365A', deep: '#962641', tint: '#FBE4EA', blurb: 'Timers, notes, and downloaded files.', ids: ['timer', 'note', 'file']},
-    {n: 3, title: 'Email, web, and maps', icon: 'pin', color: '#8C5B00', deep: '#6A4400', tint: '#FBF0D6', blurb: 'Search email, switch tabs, get directions, and install apps.', ids: ['mail', 'tabs', 'directions', 'install']}
-  ];
+  // Android uses the same units; each linked lesson runs in the simulator.
+  const ANDROID_UNITS = TOPICS.map((topic,n)=>({...topic,ids:[["find-app","flashlight","install","home-gesture","lock-unlock","switch-recent-apps","settings-back","search-phone","visit-practice-home-page","organize-practice-home-folder","add-practice-home-widget","move-practice-home-icon"],["brightness","large-text","ringtone-volume","compare-practice-bold","compare-practice-motion","compare-practice-display-zoom","use-accessibility-menu-home","read-practice-magnified-label","use-practice-talkback-gesture","read-practice-video-captions"],["save-contact","return-missed-call","end-call","speakerphone","mute-call","share-contact-fields","navigate-phone-menu","find-voicemail-callback","add-calling-favorite","block-repeat-caller","video-call-camera-off"],["send-photo","mail","send-text","search-messages","compose-email","reply-email","resume-draft","quote-group-message","pin-practice-conversation","mute-practice-conversation","dictate-practice-text","attach-practice-final-pdf"],["take-photo","take-selfie","record-video","crop-photo","rotate-photo","find-photo","restore-photo","use-practice-camera-timer","make-practice-photo-album","take-practice-screenshot"],["timer","weekday-alarm","disable-alarm","world-clock","stopwatch-laps","calendar-event","reschedule-event","check-groceries","schedule-practice-task","fix-voice-practice-reminder"],["tabs","directions","find-map-place","compare-travel","stop-directions","chrome-back","save-maps-place","chrome-bookmark","inspect-practice-link","use-practice-reader","inspect-practice-qr"],["verify-package-text","verify-family-money","verify-bank-alert","protect-verification-code","close-fake-support","share-one-practice-photo","limit-location-in-maps","review-microphone-permission","report-suspicious-message","cancel-unexpected-payment"],["file","note","rename-file","make-checklist","search-notes","share-file-copy","send-note-copy","organize-practice-files","scan-paper-pdf","print-web-page-pdf","paste-address-in-maps","undo-note-edit"],["wifi-reconnect","airplane-mode","do-not-disturb","check-storage","battery-saver","library-outing","pair-practice-headphones","route-practice-media","restore-practice-ringing","quiet-practice-game"]][n]})).filter(topic=>topic.ids.length);
 
   // Full-simulator activities on the iPhone page that predate the library.
   const IPHONE_INTROS = [
@@ -88,27 +83,27 @@
 
   // Curated answers for common problems. IDs refer to existing lessons only.
   const PROBLEMS = [
-    {id: 'ring', label: 'My phone isn’t ringing', icon: 'call', match: ['ring', 'ringing', 'ringer', 'ringtone', 'silent', 'hear calls', 'miss calls'], iphone: [95, 20, 96, 94], android: []},
+    {id: 'ring', label: 'My phone isn’t ringing', icon: 'call', match: ['ring', 'ringing', 'ringer', 'ringtone', 'silent', 'hear calls', 'miss calls'], iphone: [95, 20, 96, 94], android: ["ringtone-volume","do-not-disturb"]},
     {id: 'app', label: 'I can’t find an app', icon: 'search', match: ['find app', 'find an app', 'missing app', 'lost app', 'app disappeared', 'app is gone', 'apps', 'my app', 'an app'], iphone: [3, 7, 6], android: ['find-app']},
-    {id: 'text', label: 'My text is too small', icon: 'textSize', match: ['too small', 'bigger', 'larger', 'tiny', 'hard to read', 'cant read', 'cant see', 'words', 'font', 'letters', 'text size'], iphone: [12, 13, 15, 16, 68], android: []},
+    {id: 'text', label: 'My text is too small', icon: 'textSize', match: ['too small', 'bigger', 'larger', 'tiny', 'hard to read', 'cant read', 'cant see', 'words', 'font', 'letters', 'text size'], iphone: [12, 13, 15, 16, 68], android: ["large-text"]},
     {id: 'photo', label: 'How do I send a photo?', icon: 'photo', match: ['send photo', 'send a photo', 'share photo', 'send picture', 'share picture', 'send pic', 'send image'], iphone: ['intro-photo', 76, 87], android: ['send-photo']},
-    {id: 'wifi', label: 'I can’t connect to Wi-Fi', icon: 'help', match: ['wifi', 'wi-fi', 'internet', 'wireless', 'network', 'online'], iphone: [91, 92], android: []},
-    {id: 'storage', label: 'My storage is full', icon: 'folder', match: ['storage', 'space', 'memory', 'full'], iphone: [98], android: []},
-    {id: 'notify', label: 'Too many notifications', icon: 'chat', match: ['notification', 'alerts', 'buzz', 'ding', 'noisy', 'interrupt', 'too many', 'mute', 'disturb'], iphone: [35, 96, 97], android: []},
-    {id: 'battery', label: 'My battery is dying', icon: 'flashlight', match: ['battery', 'charge', 'dying', 'drain', 'power'], iphone: [99], android: []},
-    {id: 'scam', label: 'Someone sent me a suspicious text', icon: 'shield', match: ['suspicious', 'scam', 'fraud', 'fake', 'phishing', 'spam', 'strange text', 'weird text', 'unknown number'], iphone: [71, 79, 72, 73, 74], android: []},
-    {id: 'lostphotos', label: 'I lost my photos', icon: 'photo', match: ['lost photo', 'lost my photo', 'deleted photo', 'missing photo', 'find photo', 'find a photo', 'photos gone', 'recover'], iphone: [49, 48], android: []},
-    {id: 'missed', label: 'I missed a call', icon: 'call', match: ['missed call', 'call back', 'voicemail', 'return a call'], iphone: [22, 27], android: []},
-    {id: 'dim', label: 'My screen is too dark', icon: 'textSize', match: ['too dark', 'screen dark', 'screen is dark', 'brightness', 'too bright', 'dim', 'glare'], iphone: [11, 15], android: []},
+    {id: 'wifi', label: 'I can’t connect to Wi-Fi', icon: 'help', match: ['wifi', 'wi-fi', 'internet', 'wireless', 'network', 'online'], iphone: [91, 92], android: ["wifi-reconnect","airplane-mode"]},
+    {id: 'storage', label: 'My storage is full', icon: 'folder', match: ['storage', 'space', 'memory', 'full'], iphone: [98], android: ["check-storage"]},
+    {id: 'notify', label: 'Too many notifications', icon: 'chat', match: ['notification', 'alerts', 'buzz', 'ding', 'noisy', 'interrupt', 'too many', 'mute', 'disturb'], iphone: [35, 96, 97], android: ["do-not-disturb"]},
+    {id: 'battery', label: 'My battery is dying', icon: 'flashlight', match: ['battery', 'charge', 'dying', 'drain', 'power'], iphone: [99], android: ["battery-saver"]},
+    {id: 'scam', label: 'Someone sent me a suspicious text', icon: 'shield', match: ['suspicious', 'scam', 'fraud', 'fake', 'phishing', 'spam', 'strange text', 'weird text', 'unknown number'], iphone: [71, 79, 72, 73, 74], android: ['verify-package-text', 'report-suspicious-message', 'verify-family-money', 'verify-bank-alert', 'protect-verification-code']},
+    {id: 'lostphotos', label: 'I lost my photos', icon: 'photo', match: ['lost photo', 'lost my photo', 'deleted photo', 'missing photo', 'find photo', 'find a photo', 'photos gone', 'recover'], iphone: [49, 48], android: ["restore-photo","find-photo"]},
+    {id: 'missed', label: 'I missed a call', icon: 'call', match: ['missed call', 'call back', 'voicemail', 'return a call'], iphone: [22, 27], android: ["return-missed-call"]},
+    {id: 'dim', label: 'My screen is too dark', icon: 'textSize', match: ['too dark', 'screen dark', 'screen is dark', 'brightness', 'too bright', 'dim', 'glare'], iphone: [11, 15], android: ["brightness"]},
     {id: 'flashlight', label: 'Turn on the flashlight', icon: 'flashlight', match: ['flashlight', 'torch'], iphone: ['intro-flashlight'], android: ['flashlight']},
-    {id: 'timer', label: 'Set a timer or alarm', icon: 'clock', match: ['timer', 'alarm', 'wake me'], iphone: [51, 52], android: ['timer']},
-    {id: 'email', label: 'I can’t find an email', icon: 'mail', match: ['find email', 'find an email', 'lost email', 'email', 'inbox'], iphone: [102, 40], android: ['mail']},
+    {id: 'timer', label: 'Set a timer or alarm', icon: 'clock', match: ['timer', 'alarm', 'wake me'], iphone: [51, 52], android: ["timer","weekday-alarm"]},
+    {id: 'email', label: 'I can’t find an email', icon: 'mail', match: ['find email', 'find an email', 'lost email', 'email', 'inbox'], iphone: [102, 40], android: ["mail","resume-draft"]},
     {id: 'contact', label: 'Save someone’s number', icon: 'person', match: ['save number', 'save contact', 'add contact', 'new contact', 'save a number'], iphone: [21, 28], android: ['save-contact']},
     {id: 'pdf', label: 'Open something I downloaded', icon: 'doc', match: ['download', 'downloaded', 'pdf', 'file'], iphone: [81], android: ['file']},
-    {id: 'directions', label: 'Get directions somewhere', icon: 'pin', match: ['directions', 'route', 'get to', 'navigate', 'map'], iphone: [62, 63, 61], android: ['directions']},
+    {id: 'directions', label: 'Get directions somewhere', icon: 'pin', match: ['directions', 'route', 'get to', 'navigate', 'map'], iphone: [62, 63, 61], android: ["directions","find-map-place","compare-travel"]},
     {id: 'install', label: 'Install a new app', icon: 'arrow', match: ['install', 'download an app', 'get an app', 'play store', 'app store'], iphone: [], android: ['install']}
   ];
-  const COMMON = {iphone: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos'], android: ['app', 'photo', 'flashlight', 'timer', 'email', 'contact', 'pdf', 'install']};
+  const COMMON = {iphone: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos'], android: ['ring', 'app', 'text', 'storage', 'wifi', 'photo', 'notify', 'battery', 'scam', 'lostphotos', 'timer', 'email', 'contact', 'pdf', 'install']};
 
   function normalize(value) {
     return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/'/g, '').replace(/[^\p{L}\p{N}-]+/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -277,7 +272,7 @@
   }
 
   function milestones(summary, device) {
-    const counts = device === 'android' ? [1, 3, 6, 11] : [1, 5, 10, 25, 50, 104];
+    const counts = device === 'android' ? [...new Set([1, 3, 6, 11, 25, 50, summary.total])].sort((a,b)=>a-b) : [1, 5, 10, 25, 50, 104];
     const list = counts.filter(n => n <= summary.total).map(n => ({
       key: 'count-' + n, icon: n === 1 ? 'leaf' : n === summary.total ? 'medal' : 'star',
       title: n === 1 ? 'First lesson' : n === summary.total ? 'Every lesson' : n + ' lessons',

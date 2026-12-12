@@ -116,16 +116,17 @@ const android = {
   'find-app': ['From Home, swipe up from the bottom.', 'Scroll, or type the name in the search box.', 'Tap the app.'],
   'save-contact': ['[Contacts] Open Contacts and tap +.', 'Type the name and number.', 'Tap Save.'],
   flashlight: ['Swipe down from the top of the screen.', 'Swipe down again if you don’t see Flashlight.', 'Tap Flashlight to turn it on, then again to turn it off.'],
-  timer: ['[Clock] Open Clock and tap Timer.', 'Set the minutes.', 'Tap Start.'],
+  timer: ['[Clock] Open Clock and tap Timer.', 'Set the minutes.', 'Tap Start.', 'Tap Cancel or Delete to stop the running timer.'],
   mail: ['[Gmail] Open Gmail and tap Search.', 'Type a word from the email.', 'Open the right result.'],
   note: ['[Keep] Open Keep and the note.', 'Tap the pin at the top.', 'Find it under Pinned.'],
   file: ['[Files] Open Files.', 'Tap Downloads.', 'Tap the PDF to open it.'],
   tabs: ['[Chrome] In Chrome, tap the tabs button.', 'Tap + for a new tab.', 'Tap a tab to switch to it.'],
-  directions: ['[Maps] Open Maps and search for the place.', 'Check the name and address.', 'Tap Directions, pick how you’ll travel, then Start.'],
+  directions: ['[Maps] Open Maps and search for the place.', 'Check the name and address.', 'Tap Directions, pick how you’ll travel, then Start.', 'When you’re done, tap Exit.'],
   install: ['[Play Store] Open the Play Store.', 'Search for the app.', 'Check who made it, then tap Install.']
 };
 function steps(device, id) {
-  const list = (device === 'android' ? android : iphone)[id] || [];
+  const lesson=device==='android'?root.SageAndroidLessonCatalog?.find(l=>l.id===id):null;
+  const list = (device === 'android' ? android : iphone)[id] || (lesson?.instruction?[lesson.instruction]:[]);
   return list.map(text => {
     const m = /^\[([^\]]+)\]\s*(.+)$/.exec(text);
     return m ? {app: m[1], text: m[2]} : {app: '', text};

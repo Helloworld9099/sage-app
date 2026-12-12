@@ -92,11 +92,20 @@
   };
   apps.gmail = { name:'Gmail', icon:'✉', render(host,ctx) {
     const s = ctx.state;
+    const replyPractice=window.SageAndroidFinalPractice?.()?.id==='reply-email';
+    const photoPractice=window.SageAndroidPrivacyPractice?.()?.id==='share-one-practice-photo';
+    const filePractice=window.SageAndroidFinalPractice?.()?.id==='attach-practice-final-pdf';
     s.mail ||= practiceMail.map(m=>({...m,unread:true})); s.draft ||= {};
+    if(filePractice&&ctx.params?.attachment&&!ctx.params.imported){
+      ctx.params.imported=true;s.draft.file={...ctx.params.attachment};s.view='compose';
+      feedback(ctx,'mail-file-attached',{name:s.draft.file.name,mime:s.draft.file.mime,count:1,source:'files'});
+    }
     s.view ||= 'list'; s.folder ||= 'Inbox'; s.q ||= '';
     let show;
     const back = () => {
-      if (s.view === 'list' && s.q) s.q = '';
+      if(s.view==='photo-picker'){s.view='compose';s.photoSelection=[];}
+      else if(s.view==='file-preview')s.view='compose';
+      else if (s.view === 'list' && s.q) s.q = '';
       else if (s.view !== 'list') s.view = 'list';
       else if (s.folder !== 'Inbox') s.folder = 'Inbox';
       else return false;
@@ -108,28 +117,74 @@
     };
     mount(host,'gmail', render => {
       show=render;
+      if(s.view==='photo-picker' && photoPractice){
+        const selection=s.photoSelection, entries=window.SageAndroidPrivacy.images;
+        const pick=entry=>{
+          if(selection.includes(entry.id))selection.splice(selection.indexOf(entry.id),1);else selection.push(entry.id);
+          render(); host.querySelector('[data-pick-photo="'+entry.id+'"]')?.focus();
+        };
+        const list=entries.map(entry=>{
+          const control=line(entry.id,entry.description,null,()=>pick(entry));
+          const preview=el('span','ac-thumb');
+          preview.setAttribute('aria-hidden','true');
+          preview.innerHTML=window.SageAndroidPhotoPickerArt?.(entry.id)||'';
+          control.append(preview);
+          control.setAttribute('data-pick-photo',entry.id);
+          control.setAttribute('aria-pressed',String(selection.includes(entry.id)));
+          return control;
+        });
+        const confirm=button(selection.length?'Add '+selection.length+' selected':'Add selected photos',()=>{
+          if(!ctx.permissions?.choosePhotos('gmail',selection))return;
+          s.view='compose';render();ctx.announce?.(selection.join(', ')+' attached. Nothing was sent.');
+          feedback(ctx,'photos-picked',{app:'gmail',count:selection.length,selected:selection.join(','),scope:'picker-only'});
+        },'ap-primary');
+        confirm.disabled=selection.length===0;
+        return [detailHeader('Android photo picker',back),add(body(),el('p','ap-caption','Gmail only receives the photos you choose. It does not receive library access.'),...list,confirm)];
+      }
+      if(s.view==='file-preview'&&filePractice&&s.draft.file){
+        const selected=s.draft.file;
+        const verify=button('Keep this attachment',()=>{
+          s.view='compose';render();
+          feedback(ctx,'mail-file-reviewed',{name:selected.name,mime:selected.mime,count:1,sent:false});
+        },'ap-primary');
+        return [detailHeader('Verify attachment',back),add(body(),el('h2','',selected.name),el('p','ap-caption',selected.mime),el('p','',selected.preview),verify)];
+      }
       if (s.view === 'compose') {
         const draft=s.draft;
         const to=input('To',draft.to||'', 'email'), subject=input('Subject',draft.subject||''), message=area('Compose email',draft.body||'');
+        if(draft.replyMode==='all')to.setAttribute('multiple','');
         [[to,'to'],[subject,'subject'],[message,'body']].forEach(([field,key])=>field.oninput=()=>draft[key]=field.value);
         const send = () => {
           if (!to.value.trim() || !to.checkValidity()) { to.focus(); to.setAttribute('aria-invalid','true'); return; }
-          s.mail.unshift({id:'sent'+makeId(s), sender:'To: '+to.value, address:to.value, subject:subject.value||'(no subject)',preview:message.value,body:message.value,date:'Just now',sent:true});
+          const attachments=ctx.permissions?.photos('gmail')||[];
+          if(draft.file)attachments.push(draft.file.name);
+          s.mail.unshift({id:'sent'+makeId(s), sender:'To: '+to.value, address:to.value, subject:subject.value||'(no subject)',preview:message.value,body:message.value,date:'Just now',sent:true,attachments});
+          ctx.permissions?.removePhotos('gmail');
           s.draft={}; s.view='list'; s.folder='Sent'; s.q=''; render();
-          feedback(ctx,'mail-send',{to:to.value}); ctx.announce?.('Practice message sent. No real email was sent.');
+          feedback(ctx,'mail-send',{to:to.value,subject:subject.value,body:message.value,...(draft.replyMode?{
+            replyMode:draft.replyMode,sourceId:draft.sourceId,recipientCount:to.value.split(',').filter(x=>x.trim()).length}: {})}); ctx.announce?.('Practice message sent. No real email was sent.');
         };
-        return [detailHeader('Compose',back,action('Send practice email','➤',send)),add(body(),el('p','ap-caption','From: Alex · Practice account'),to,subject,message,el('p','ap-caption','Practice only: nothing is sent to a real email address.'))];
+        const attached=photoPractice ? ctx.permissions?.photos('gmail')||[] : [];
+        const attachment=photoPractice ? action('Attach photo','▧',()=>{
+          s.photoSelection=[...attached];s.view='photo-picker';render();host.querySelector('[data-pick-photo]')?.focus();
+        }):null;
+        const preview=attached.length?add(el('div','ap-document'),el('p','','Attached: '+attached.join(', ')),button('Remove photo attachments',()=>{ctx.permissions?.removePhotos('gmail');render();})):null;
+        const fileAttach=filePractice?action('Attach file','▤',()=>ctx.open('files',{mailPicker:true})):null;
+        const pending=filePractice&&draft.file?add(el('div','ap-document'),el('p','','Attached: '+draft.file.name),
+          button('Review attached file',()=>{s.view='file-preview';render();}),button('Remove attached file',()=>{delete draft.file;render();})):null;
+        return [detailHeader('Compose',back,attachment,fileAttach,action('Send practice email','➤',send)),add(body(),el('p','ap-caption','From: Alex · Practice account'),to,subject,message,preview,pending,el('p','ap-caption','Practice only: nothing is sent to a real email address.'))];
       }
       if (s.view === 'folders') return [detailHeader('Gmail',back),add(body(), ...['Inbox','Starred','Sent','Drafts','Archive'].map(folder=>line(folder,null,({Inbox:'▤',Starred:'☆',Sent:'➤',Drafts:'▱',Archive:'⇩'})[folder],()=>{s.folder=folder;s.view='list';s.q='';render();})))];
       const current=s.mail.find(m=>m.id===s.openId);
       if (s.view === 'message' && current) {
         const star=()=>{current.starred=!current.starred;render();};
         const archive=()=>{current.archived=!current.archived;back();ctx.announce?.(current.archived?'Message archived':'Moved to Inbox');};
-        const reply=()=>{s.draft={to:current.address,subject:'Re: '+current.subject,body:''};s.view='compose';render();};
+        const copied=replyPractice&&['library','garden'].includes(current.id)?[current.id==='library'?'workshop-group@example.invalid':'garden-team@example.invalid']:[];
+        const reply=(mode='sender')=>{s.draft={to:[current.address,...(mode==='all'?copied:[])].join(', '),subject:'Re: '+current.subject,body:'',sourceId:current.id,replyMode:mode};s.view='compose';render();};
         return [detailHeader('',back,action(current.archived?'Move to inbox':'Archive','⇩',archive)),
           add(body(),add(el('div','ap-subject'),el('h2','',current.subject),action(current.starred?'Remove star':'Star message',current.starred?'★':'☆',star)),
-            add(el('div','ap-sender'),avatar(current),add(el('div'),el('strong','',current.sender),el('small','',current.date+' · to Alex'))),
-            el('p','ap-mail-message',current.body),button('Reply',reply,'ap-button','↶'))];
+            add(el('div','ap-sender'),avatar(current),add(el('div'),el('strong','',current.sender),el('small','',current.date+' · to Alex'+(copied.length?', '+copied.join(', '):'')))),
+            el('p','ap-mail-message',current.body),current.attachments?.length?el('p','ap-caption','Attached: '+current.attachments.join(', ')):null,button('Reply',()=>reply(),'ap-button','↶'),copied.length?button('Reply All',()=>reply('all'),'ap-button','↶'):null)];
       }
       const search = input('Search in mail',s.q,'search'); search.classList.add('ap-search-field');
       const menu=action('Open folders','☰',()=>{if(!back()){s.view='folders';render();}});
@@ -140,7 +195,7 @@
         menu.setAttribute('aria-label',s.q?'Clear search':'Open folders');menu.firstChild.textContent=s.q?'←':'☰';
         if (!q && s.folder === 'Drafts') {
           const hasDraft=Object.values(s.draft).some(Boolean);
-          results.replaceChildren(section('Drafts'),hasDraft ? line(s.draft.subject||'(no subject)',s.draft.body||'Draft','▱',()=>{s.view='compose';render();}) : el('p','ap-empty','No drafts'));
+          results.replaceChildren(section('Drafts'),hasDraft ? line(s.draft.subject||'(no subject)',s.draft.body||'Draft','▱',()=>{s.view='compose';render();feedback(ctx,'draft-open',{to:s.draft.to,subject:s.draft.subject});}) : el('p','ap-empty','No drafts'));
           return;
         }
         const matches=s.mail.filter(m => q ? [m.sender,m.subject,m.body].join(' ').toLowerCase().includes(q) :
@@ -232,7 +287,7 @@
           if(!time.value){time.focus();return;}
           const alarm={ ...fields,id:original?.id||'alarm'+makeId(s),time:time.value,label:label.value,sound:sound.value,days:[...chosen] };
           if(original)s.alarms[s.alarms.indexOf(original)]=alarm; else s.alarms.push(alarm);
-          back(); feedback(ctx,'alarm-save',{id:alarm.id,time:alarm.time}); ctx.announce?.('Practice alarm saved');
+          back(); feedback(ctx,'alarm-save',{id:alarm.id,time:alarm.time,weekdays:alarm.days.length===5&&[1,2,3,4,5].every(d=>alarm.days.includes(d))}); ctx.announce?.('Practice alarm saved');
         };
         return [detailHeader(original?'Edit alarm':'Set alarm',back),add(body(),section('Time'),time,section('Repeat'),days,section('Alarm sound'),sound,button('Preview sound',()=>{playTone(sound.value);ctx.announce?.(sound.value==='Silent'?'Silent alarm selected':'Sample alarm sound');},'ap-button','♫'),section('Label'),label,
           original && button('Delete alarm',()=>{s.alarms=s.alarms.filter(a=>a!==original);back();})),foot(button('Cancel',back),button('Save',save,'ap-primary'))];
@@ -246,7 +301,7 @@
       if(s.tab==='alarm'){
         s.alarms.forEach(a=>{
           const [time,suffix]=clockText(a.time);
-          const toggle=button('Toggle '+time+' '+suffix,()=>{a.enabled=!a.enabled;render();},'ap-switch');
+          const toggle=button('Toggle '+time+' '+suffix,()=>{a.enabled=!a.enabled;render();feedback(ctx,'alarm-toggle',{id:a.id,enabled:a.enabled});},'ap-switch');
           toggle.setAttribute('aria-label','Alarm '+time+' '+suffix);
           toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(a.enabled));toggle.replaceChildren();
           const edit=button('',()=>{s.editId=a.id;s.panel='alarm';render();},'ap-alarm-time');
@@ -267,11 +322,11 @@
       }
       if(s.tab==='timer'){
         if(timer.total){
-          const remaining=timeRemaining();
+          const remaining=timeRemaining(), cancelLabel=window.SageAndroidFinalPractice?.()?.id==='timer'?'Cancel timer':'Delete';
           const start=()=>{timer.left=timer.left||timer.total;timer.end=Date.now()+timer.left*1000;render();};
           const pause=()=>{timer.left=timeRemaining();timer.end=0;render();};
           return [heading('Timer'),add(b,add(el('div','ap-timer-ring'),el('div','ap-big ap-timer-display',hms(remaining)),txt(remaining===0?'Time’s up':(timer.end?'Timer running':'Paused'),'ap-muted'))),
-            foot(button('Delete',()=>{timer.total=0;timer.left=0;timer.end=0;timer.digits='';render();}),button('Add 1 minute',()=>{if(timer.end)timer.end+=60000;else timer.left+=60;render();}),
+            foot(button(cancelLabel,()=>{const seconds=timer.total;const wasRunning=!!timer.end&&timeRemaining()>0;timer.total=0;timer.left=0;timer.end=0;timer.digits='';render();feedback(ctx,'timer-cancel',{seconds,wasRunning});}),button('Add 1 minute',()=>{if(timer.end)timer.end+=60000;else timer.left+=60;render();}),
               button(timer.end?'Pause':'Start',timer.end?pause:start,'ap-primary')),tabs];
         }
         const read=el('div','ap-big ap-timer-entry',hms(timerValue()));
@@ -290,19 +345,24 @@
       const list=el('div','ap-laps');
       sw.laps.slice().reverse().forEach((v,i,all)=>add(list,line('Lap '+(all.length-i),stopwatchText(v),null,()=>{})));
       add(b,el('div','ap-big ap-stop-display',stopwatchText(elapsed())),list);
-      const toggle=()=>{ if(sw.start){sw.elapsed=elapsed();sw.start=0;}else sw.start=Date.now(); render(); };
-      return [heading('Stopwatch'),b,foot(button(sw.start?'Lap':'Reset',()=>{if(sw.start)sw.laps.push(elapsed()-(sw.laps.reduce((a,b)=>a+b,0)));else{sw.elapsed=0;sw.laps=[];}render();}),button(sw.start?'Pause':'Start',toggle,'ap-primary')),tabs];
+      const toggle=()=>{ if(sw.start){sw.elapsed=elapsed();sw.start=0;feedback(ctx,'stopwatch-pause',{});}else{sw.start=Date.now();feedback(ctx,'stopwatch-start',{});} render(); };
+      return [heading('Stopwatch'),b,foot(button(sw.start?'Lap':'Reset',()=>{if(sw.start){sw.laps.push(elapsed()-(sw.laps.reduce((a,b)=>a+b,0)));feedback(ctx,'stopwatch-lap',{count:sw.laps.length});}else{sw.elapsed=0;sw.laps=[];feedback(ctx,'stopwatch-reset',{});}render();}),button(sw.start?'Pause':'Start',toggle,'ap-primary')),tabs];
     },back,ctx);
     ticker=setInterval(paintDisplay, 125);
   } };
 
-  apps.calendar={name:'Calendar', icon:'▣', render(host,ctx) {
-    const s=ctx.state, now=new Date(), base=iso(now);
-    s.selected ||= base; s.period ||= base.slice(0,7)+'-01'; s.mode ||= 'Month';
-    s.events ||= [
+  function seedCalendar(now=new Date()){
+    const base=iso(now);
+    return [
       {id:'reading', date:base, time:'10:00', title:'Reading group', location:'Maple Library', detail:'Bring your copy of the book.'},
       {id:'walking', date:iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+2)), time:'08:30', title:'Community walk', location:'Oak Park', detail:'Meet by the park entrance.'}
     ];
+  }
+  window.SageAndroidCalendarSeed=seedCalendar;
+  apps.calendar={name:'Calendar', icon:'▣', render(host,ctx) {
+    const s=ctx.state, now=new Date(), base=iso(now);
+    s.selected ||= base; s.period ||= base.slice(0,7)+'-01'; s.mode ||= 'Month';
+    s.events ||= seedCalendar(now);
     let show; const back=()=>{if(!s.panel)return false;s.panel=null;show();return true;};
     const open=(event)=>{s.item=event.id;s.panel='detail';show();feedback(ctx,'event-open',{id:event.id});};
     const edit=(event)=>{s.item=event?.id;s.panel='edit';show();};
@@ -316,7 +376,8 @@
           const event={id:active?.id||'event'+makeId(s),title:title.value.trim(),date:date.value,time:time.value,location:location.value,detail:note.value};
           if(active)s.events[s.events.indexOf(active)]=event;else s.events.push(event);
           s.selected=event.date; s.period=event.date.slice(0,7)+'-01'; back();
-          feedback(ctx,'event-save',{id:event.id,title:event.title,date:event.date});ctx.announce?.('Practice event saved');
+          const tomorrow=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+          feedback(ctx,'event-save',{id:event.id,title:event.title,date:event.date,day:event.date===base?'Today':event.date===tomorrow?'Tomorrow':event.date,time:event.time,location:event.location,isNew:!active});ctx.announce?.('Practice event saved');
         };
         return [detailHeader(active?'Edit event':'New event',back,button('Save',save,'ap-primary')),add(body(),title,section('Date & time'),date,time,location,note)];
       }
@@ -356,36 +417,126 @@
   ];
   apps.keep={name:'Keep Notes',icon:'✦',render(host,ctx){
     const s=ctx.state; s.notes ||= notes.map(n => ({...n,items:n.items?.map(i=>({...i}))}));
+    const practice=window.SageAndroidPrivacyPractice?.(), documentPractice=window.SageAndroidDocumentPractice?.();
+    const clipboardPractice=documentPractice?.id==='paste-address-in-maps';
+    const undoPractice=documentPractice?.id==='undo-note-edit';
+    if(!s.documentNotesSeeded){
+      s.documentNotesSeeded=true;
+      if(clipboardPractice)s.notes.push(
+        {id:'library-address',title:'Library meetup',type:'note',color:'green',text:'Meet outside the library.\n120 Riverfront Walk\nBring a notebook.',address:'120 Riverfront Walk'},
+        {id:'park-address',title:'Park clean-up',type:'note',color:'rose',text:'Bring gloves.\n45 Oak Street\nMeet by the entrance.',address:'45 Oak Street'});
+      if(undoPractice)s.notes.push(
+        {id:'lunch-note',title:'Lunch plans',type:'note',color:'green',text:'Bring the basket and a blue blanket.',target:'blanket.'},
+        {id:'market-note',title:'Market plans',type:'note',color:'rose',text:'Remember the paper bag and the apples.',target:'apples.'});
+    }
+    const microphoneNote=practice?.id==='review-microphone-permission'?(practice.independent?'plants':'books'):null;
     s.q ||= ''; let show;
-    const back=()=>{if(!s.panel)return false;s.panel=null;show();return true;};
-    const open=(n)=>{s.item=n.id;s.panel='edit';show();feedback(ctx,'note-open',{id:n.id});};
+    const back=()=>{if(s.micPrompt){s.micPrompt=false;show();return true;}if(s.shareMode){s.shareMode=null;show();return true;}if(!s.panel)return false;s.panel=null;show();return true;};
+    const open=(n)=>{s.item=n.id;s.panel='edit';s.addressSelection=null;s.micPrompt=n.id===microphoneNote&&s.micAnswered!==true;show();feedback(ctx,'note-open',{id:n.id,query:s.q});};
     const newNote=(type)=>{ const n={id:'note'+makeId(s),title:'',type,text:'',items:[],color:'default'};s.notes.push(n);open(n);};
     const pin=(n,render)=>{n.pinned=!n.pinned;render();feedback(ctx,'note-pin',{id:n.id,pinned:n.pinned});ctx.announce?.(n.pinned?'Note pinned':'Note unpinned');};
     mount(host,'keep',render=>{
       show=render;const active=s.notes.find(n=>n.id===s.item);
       if(s.panel==='edit'&&active){
+        if(s.micPrompt && active.id===microphoneNote){
+          const pick=(scope)=>{if(!ctx.permissions?.set('keep','microphone',scope))return;
+            s.micPrompt=false;s.micAnswered=true;render();host.querySelector('[data-review-mic-request]')?.focus();
+            feedback(ctx,'privacy-choice',{app:'keep',permission:'microphone',scope,note:active.id});
+          };
+          const deny=button('Don’t allow',()=>pick('deny'),'ap-primary');
+          deny.setAttribute('data-mic-deny','1');
+          return [detailHeader('Microphone request',back),add(body(),el('p','ap-caption','Practice prompt only. SAGE cannot use your microphone.'),el('h2','','Allow Keep Notes to record audio?'),el('p','','You were only reading “'+active.title+'”.'),button('While using the app',()=>pick('while')),button('Only this time',()=>pick('once')),deny)];
+        }
         const title=input('Title',active.title), b=add(body(),title);
+        if(active.id===microphoneNote){
+          const review=button('Review microphone request',()=>{s.micPrompt=true;render();host.querySelector('[data-mic-deny]')?.focus();});
+          review.setAttribute('data-review-mic-request','1');
+          add(b,el('p','ap-caption','Microphone: '+(ctx.permissions?.active('keep','microphone')?'temporarily allowed in the simulator':'not recording')),review);
+        }
         b.dataset.noteColor=active.color;
         title.oninput=()=>active.title=title.value;
         if(active.type==='check'){
           active.items.forEach((item,i)=>{
             const check=input('Mark '+item.text,'','checkbox'), field=input('List item '+(i+1),item.text);
-            check.checked=item.done;check.onchange=()=>{item.done=check.checked;feedback(ctx,'checklist-toggle',{id:active.id,index:i,checked:item.done});};
+            check.checked=item.done;check.onchange=()=>{item.done=check.checked;feedback(ctx,'checklist-toggle',{id:active.id,index:i,checked:item.done,othersUnchanged:active.id==='groceries'&&active.items.every((v,j)=>j===i||v.done===(j===2))});};
             field.oninput=()=>item.text=field.value;
             add(b,add(el('div','ap-check-row'),check,field,action('Remove list item','×',()=>{active.items.splice(i,1);render();})));
           });
           const next=input('List item');
-          const append=()=>{if(!next.value.trim()){next.focus();return;}active.items.push({text:next.value.trim(),done:false});render();};
+          const append=()=>{if(!next.value.trim()){next.focus();return;}const text=next.value.trim();active.items.push({text,done:false});render();feedback(ctx,'note-item-added',{text,isNew:active.id.startsWith('note')});};
           next.onkeydown=e=>{if(e.key==='Enter')append();};
           add(b,add(el('div','ap-check-row'),action('Add list item','+',append),next));
         }else{
           const note=area('Note',active.text);
-          note.oninput=()=>active.text=note.value;add(b,note);
+          const history=s.noteHistory ||= {};
+          const edits=history[active.id] ||= [];
+          const undo=()=>{
+            if(!edits.length)return;
+            const from=active.text, previous=edits.pop();
+            active.text=previous;render();host.querySelector('textarea')?.focus();
+            feedback(ctx,'note-undo',{id:active.id,removed:from,restored:previous});
+            ctx.announce?.('Last text edit undone.');
+          };
+          note.oninput=()=>{
+            if(note.value===active.text)return;
+            if(undoPractice && active.target){
+              if(edits.length>=20)edits.shift();edits.push(active.text);
+            }
+            active.text=note.value;s.addressSelection=null;
+            if(undoControl)undoControl.disabled=!edits.length;
+            if(copyControl)copyControl.disabled=true;
+          };
+          note.onkeydown=e=>{
+            if(undoPractice && active.target && (e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}
+          };
+          const undoControl=undoPractice&&active.target?button('Undo text edit',undo,'ap-button'):null;
+          if(undoControl)undoControl.disabled=!edits.length;
+          let copyControl=null;
+          if(clipboardPractice&&active.address){
+            copyControl=button('Copy selected address',()=>{
+              const selected=note.value.slice(note.selectionStart??s.addressSelection?.[0],note.selectionEnd??s.addressSelection?.[1]);
+              if(!selected||!ctx.workspace)return;
+              ctx.workspace.copy(selected);ctx.announce?.('Address copied to the practice clipboard.');
+              feedback(ctx,'practice-address-copied',{id:active.id,address:selected});
+            },'ap-primary');
+            copyControl.disabled=!s.addressSelection;
+            const selectAddress=button('Select address',()=>{
+              const start=note.value.indexOf(active.address);
+              if(start<0)return;
+              s.addressSelection=[start,start+active.address.length];note.focus();
+              note.setSelectionRange?.(...s.addressSelection);copyControl.disabled=false;
+            });
+            add(b,note,selectAddress,copyControl);
+          } else if(undoControl) {
+            const selectLast=button('Select last word',()=>{
+              const last=note.value.match(/\S+\s*$/);
+              if(!last)return;
+              note.focus();note.setSelectionRange?.(last.index,note.value.length);
+            });
+            add(b,note,selectLast,undoControl);
+          } else add(b,note);
         }
         const color=select('Note color',['default','cream','rose','green','blue'],active.color);
         color.onchange=()=>{active.color=color.value;b.dataset.noteColor=active.color;};add(b,color);
         const pinButton=action(active.pinned?'Unpin note':'Pin note',active.pinned?'◆':'♢',()=>pin(active,render));pinButton.setAttribute('aria-pressed',String(!!active.pinned));
-        return [detailHeader('Note',back,pinButton,action('Delete note','⌫',()=>{s.notes=s.notes.filter(n=>n!==active);back();})),b];
+        const share=action('Share note','↗',()=>{s.shareMode='choose';render();host.querySelector('[data-note-copy]')?.focus();});
+        if(s.shareMode){
+          const shareBody=body(), title=active.title||'Untitled note';
+          const selectCopy=button('Send a copy',()=>{s.shareMode='copy';render();host.querySelector('[data-note-share-target]')?.focus();});
+          selectCopy.setAttribute('data-note-copy','1');
+          const tryCollaborate=button('Collaborate',()=>{s.shareMode='collaborate';render();host.querySelector('[data-note-copy]')?.focus();});
+          const content=active.type==='check'?active.items.map(i=>(i.done?'☑ ':'☐ ')+i.text).join('\n'):active.text;
+          const send=button('Messages',()=>{
+            const copy={kind:'note',id:active.id,title,content};
+            s.shareMode=null;render();ctx.open('messages',{pick:true,copy});
+          },'ap-primary');
+          send.setAttribute('data-note-share-target','1');
+          add(shareBody,el('h2','',title),s.shareMode==='copy'
+            ? add(el('div','ap-document'),el('p','','This is a snapshot. Future edits do not change the copy.'),el('p','',content),send)
+            : add(el('div','ap-document'),selectCopy,tryCollaborate,s.shareMode==='collaborate'?el('p','','Collaboration shares access to a live note. No invite was sent.'):null));
+          return [detailHeader('Share note',back),shareBody];
+        }
+        return [detailHeader('Note',back,pinButton,share,action('Delete note','⌫',()=>{s.notes=s.notes.filter(n=>n!==active);back();})),b];
       }
       const search=input('Search your notes',s.q,'search');search.classList.add('ap-search-field');
       const b=body();
@@ -417,21 +568,141 @@
     {id:'schedule',category:'Documents',name:'Community center schedule.pdf',size:'91 KB',date:'Nov 15',heading:'Community Center',preview:'Walking group · Fridays at 8:30 AM\nWatercolor circle · Tuesdays at 2:00 PM'},
     {id:'walk',category:'Images',name:'Oak Park sign.svg',size:'7 KB',date:'Nov 14',heading:'Oak Park',preview:'A virtual file representing a picture of the park sign.'}
   ];
+  const volunteerFiles = [
+    {id:'volunteer-final',category:'Documents',name:'Volunteer Guide FINAL.pdf',size:'144 KB',date:'Today',heading:'Volunteer Guide · Final',preview:'Approved guide: sign in at the front table.'},
+    {id:'volunteer-draft',category:'Documents',name:'Volunteer Guide DRAFT.pdf',size:'132 KB',date:'Yesterday',heading:'Volunteer Guide · Draft',preview:'Unapproved: start location may change.'},
+    {id:'event-final',category:'Documents',name:'Event Schedule FINAL.pdf',size:'116 KB',date:'Today',heading:'Event Schedule · Final',preview:'Approved schedule: Saturday at 10 a.m.'},
+    {id:'event-draft',category:'Documents',name:'Event Schedule DRAFT.pdf',size:'104 KB',date:'Yesterday',heading:'Event Schedule · Draft',preview:'Unapproved: draft times may change.'}
+  ];
   apps.files={name:'Files',icon:'▰',render(host,ctx) {
-    const s=ctx.state;s.files ||= sampleFiles.map(f=>({...f}));s.q||='';s.tab||='browse';
+    const s=ctx.state,w=ctx.workspace, practice=window.SageAndroidDocumentPractice?.();
+    const fileExercise=window.SageAndroidFinalPractice?.();
+    if(ctx.params?.mailPicker&&fileExercise?.id==='attach-practice-final-pdf'){
+      const base=fileExercise.independent?'Cleanup-Guide':'Workshop-Flyer';
+      const recs=[
+        {id:base+'-draft',name:base+'-Draft.pdf',mime:'application/pdf',preview:'Internal draft: pending final review.'},
+        {id:base+'-image',name:base+'-Final.png',mime:'image/png',preview:'A practice image export, not a PDF.'},
+        {id:base+'-final',name:base+'-Final.pdf',mime:'application/pdf',preview:fileExercise.independent?'Approved guide: meet near the park entrance.':'Approved flyer: workshop at the library.'}
+      ].map(item=>({...item,category:'Workshops',date:'Today',size:'1 page',heading:item.name}));
+      const files=w?.files||s.files||(s.files=[]);
+      if(!files.some(x=>x.id===base+'-final'))files.push(...recs);
+      const picker=ctx.params;
+      const backPicker=()=>{if(picker.folder){picker.folder=false;draw();return true;}ctx.back();return false;};
+      let draw;
+      mount(host,'files',render=>{
+        draw=render;
+        const list=picker.folder?files.filter(x=>x.category==='Workshops').map(item=>line(item.name,item.mime,'▤',()=>{
+          ctx.open('gmail',{attachment:{name:item.name,mime:item.mime,preview:item.preview}});
+        })):[line('Workshops','Practice documents only','▰',()=>{picker.folder=true;render();feedback(ctx,'mail-picker-folder',{name:'Workshops'});})];
+        return [detailHeader(picker.folder?'Workshops':'Choose a practice document',backPicker),add(body(),...list)];
+      },()=>{if(!picker.folder)return false;picker.folder=false;draw();return true;},ctx);
+      return;
+    }
+    if(!s.files){s.files=w?.files||[];s.files.push(...[...sampleFiles,...(window.SageAndroidCopyFilesActive?.() ? volunteerFiles : [])].map(f=>({...f})));}
+    s.q||='';s.tab||='browse';s.selected||=new Set();
+    const organizer=practice?.id==='organize-practice-files';
+    const scanner=practice?.id==='scan-paper-pdf';
+    const scanPaper=practice?.independent ? {id:'scan-park',name:'Park Cleanup Flyer.pdf',heading:'Oak Street Park cleanup',preview:'Saturday, 8:30 a.m. · Bring work gloves. Meet at the north gate.'}
+      : {id:'scan-bookclub',name:'Book Club Flyer.pdf',heading:'Library book club',preview:'Friday, 4:00 p.m. · Meet in the Community Room. All readers welcome.'};
     let show;
-    const back=()=>{if(s.item)s.item=null;else if(s.folder)s.folder=null;else if(s.q)s.q='';else return false;show();return true;};
-    const open=(f)=>{s.item=f.id;show();feedback(ctx,'file-open',{id:f.id,folder:s.folder||null});};
+    const back=()=>{
+      if(s.scanView){s.scanView=null;s.framed=false;s.reviewed=false;}
+      else if(s.fileControl){s.fileControl=null;s.pendingFolder=null;}
+      else if(s.selected.size||s.selecting){s.selected.clear();s.selecting=false;}
+      else if(s.sharing)s.sharing=false;else if(s.renaming)s.renaming=false;else if(s.item)s.item=null;
+      else if(s.folder){s.folder=w?.folders.find(f=>f.id===s.folder)?.parent||null;}else if(s.q)s.q='';else return false;
+      show();return true;
+    };
+    const open=(f)=>{s.item=f.id;show();feedback(ctx,'file-open',{id:f.id,folder:s.folder||null,mime:f.mime,name:f.name,source:f.source});};
     mount(host,'files',render=>{
       show=render;const b=body(), active=s.files.find(f=>f.id===s.item);
+      if(s.scanView && scanner){
+        const preview=()=>add(el('article','ap-document'),el('h2','',scanPaper.heading),
+          el('p','',s.framed?scanPaper.preview:scanPaper.preview.slice(0,21)+'…'),
+          el('p','ap-caption',s.framed?'All four corners visible':'Bottom edge is clipped'));
+        if(s.scanView==='camera'){
+          const frame=button('Fit all four corners',()=>{s.framed=!s.framed;render();});
+          frame.setAttribute('aria-pressed',String(!!s.framed));
+          return [detailHeader('Practice document scanner',back),add(b,el('p','ap-caption','Illustrated paper only. Your camera is not used.'),preview(),frame,
+            button('Capture page',()=>{s.scanView='captured';s.reviewed=false;render();},'ap-primary'))];
+        }
+        if(s.scanView==='captured')return [detailHeader('1 page captured',back),add(b,preview(),button('Review captured page',()=>{s.scanView='preview';s.reviewed=true;render();},'ap-primary'))];
+        const save=button('Save scan to Documents',()=>{
+          if(!s.framed||!s.reviewed)return;
+          const result=w?.savePdf({...scanPaper,category:'Documents',source:'scan'});
+          if(!result){ctx.announce?.('This PDF name already exists. No file was replaced.');return;}
+          s.scanView=null;s.folder='Documents';s.framed=false;s.reviewed=false;render();
+          feedback(ctx,'document-saved',{id:result.id,name:result.name,source:result.source,mime:result.mime,reviewed:true});
+        },'ap-primary');
+        save.disabled=!s.framed;
+        return [detailHeader('Scan preview · Page 1 of 1',back),add(b,preview(),button('Retake',()=>{s.scanView='camera';s.framed=false;s.reviewed=false;render();}),save)];
+      }
+      if(s.fileControl==='new-folder' && organizer){
+        const field=input('Folder name');field.maxLength=72;
+        const save=button('Create folder',()=>{
+          const folder=w?.createFolder(s.folder,field.value);
+          if(!folder){field.setAttribute('aria-invalid','true');field.focus();ctx.announce?.('Use a new folder name without slashes.');return;}
+          s.fileControl=null;render();feedback(ctx,'folder-created',{name:folder.title,parent:folder.parent});
+        },'ap-primary');
+        return [detailHeader('New folder',back),add(b,field,save)];
+      }
+      if(s.fileControl==='move' && organizer){
+        const choices=w?.folders||[], selected=choices.find(f=>f.id===s.pendingFolder);
+        const confirm=button('Move here',()=>{
+          if(!selected)return;
+          const moved=w.move([...s.selected],selected.id);
+          if(!moved.length){ctx.announce?.('No files moved.');return;}
+          s.selecting=false;s.selected.clear();s.fileControl=null;s.pendingFolder=null;render();
+          feedback(ctx,'files-moved',{name:selected.title,ids:moved.map(f=>f.id).sort().join(',')});
+        },'ap-primary');
+        confirm.disabled=!selected;
+        return [detailHeader('Move '+s.selected.size+' selected files',back),add(b,...choices.map(folder=>{
+          const item=line(folder.title,'Folder in '+folder.parent,'▰',()=>{s.pendingFolder=folder.id;render();});
+          item.setAttribute('aria-pressed',String(folder.id===s.pendingFolder));return item;
+        }),confirm)];
+      }
       if(active){
         const star=action(active.starred?'Remove star':'Star file',active.starred?'★':'☆',()=>{active.starred=!active.starred;render();});star.setAttribute('aria-pressed',String(!!active.starred));
-        return [detailHeader(active.name,back,star),add(b,el('p','ap-caption',active.size+' · '+active.date+' · Sample file'),add(el('article','ap-document'),el('h2','',active.heading),el('p','',active.preview)))];
+        const rename=()=>{s.renaming=true;render();};
+        const share=action('Share file','↗',()=>{s.sharing=true;render();host.querySelector('[data-file-share-target]')?.focus();});
+        if(s.sharing){
+          const messages=button('Messages',()=>{
+            const copy={kind:'file',id:active.id,title:active.name,content:active.preview};
+            s.sharing=false;render();ctx.open('messages',{pick:true,copy});
+          },'ap-primary');
+          messages.setAttribute('data-file-share-target','1');
+          return [detailHeader('Share a copy',back),add(b,el('h2','',active.name),el('p','','Check the full filename before choosing who to send it to.'),messages)];
+        }
+        if(s.renaming){const field=input('File name',active.name);return [detailHeader('Rename',()=>{s.renaming=false;render();}),add(b,field,button('Save',()=>{const value=field.value.trim();if(!value||/[\\/]/.test(value)||s.files.some(f=>f!==active&&f.name===value)){field.setAttribute('aria-invalid','true');return;}active.name=value;s.renaming=false;render();feedback(ctx,'file-renamed',{id:active.id,name:value});},'ap-primary'))];}
+        return [detailHeader(active.name,back,star,share,button('Rename',rename)),add(b,el('p','ap-caption',active.size+' · '+active.date+' · Sample file'),add(el('article','ap-document'),el('h2','',active.heading),el('p','',active.preview)))];
       }
       const switchTab=(tab)=>{s.tab=tab;s.folder=null;s.q='';render();};
       const tabs=tabbar([['browse','Browse','▰'],['starred','Starred','☆']],s.tab,switchTab);
-      const rows=(files)=>files.length?files.map(f=>line(f.name,f.date+' · '+f.size,f.name.endsWith('.pdf')?'▤':'▧',()=>open(f))):[el('p','ap-empty','No files here')];
-      if(s.folder)return [detailHeader(s.folder,back),add(b,...rows(s.files.filter(f=>s.folder==='Internal storage'||f.category===s.folder))),tabs];
+      const rows=(files)=>files.length?files.map(f=>{
+        const row=line(f.name,f.date+' · '+f.size,f.name.endsWith('.pdf')?'▤':'▧',()=>{
+          if(!s.selecting){open(f);return;}
+          if(s.selected.has(f.id))s.selected.delete(f.id);else s.selected.add(f.id);render();
+        });
+        if(s.selecting)row.setAttribute('aria-pressed',String(s.selected.has(f.id)));
+        return row;
+      }):[el('p','ap-empty','No files here')];
+      if(s.folder){
+        const folder=w?.folders.find(x=>x.id===s.folder);
+        const subfolders=(w?.folders||[]).filter(x=>x.parent===s.folder);
+        const current=s.files.filter(f=>s.folder==='Internal storage'?!w?.folders.some(x=>x.id===f.category):f.category===s.folder);
+        const openFolder=sub=>{
+          s.folder=sub.id;render();
+          feedback(ctx,'folder-opened',{name:sub.title,ids:s.files.filter(x=>x.category===sub.id).map(x=>x.id).sort().join(',')});
+        };
+        const writable=['Documents','Downloads'].includes(s.folder);
+        const isOrganizing=organizer&&writable&&!s.selecting;
+        const create=isOrganizing?action('New folder','+',()=>{s.fileControl='new-folder';render();host.querySelector('input')?.focus();}):null;
+        const selectFiles=isOrganizing?action('Select files','☑',()=>{s.selecting=true;s.selected.clear();render();}):null;
+        const scan=scanner&&s.folder==='Documents'?action('Scan documents','▣',()=>{s.scanView='camera';s.framed=false;s.reviewed=false;render();}):null;
+        const move=s.selecting ? button('Move '+s.selected.size+' selected',()=>{if(s.selected.size){s.fileControl='move';render();}},'ap-primary') : null;
+        if(move)move.disabled=!s.selected.size;
+        return [detailHeader(folder?.title||s.folder,back,create,selectFiles,scan),add(b,...subfolders.map(sub=>line(sub.title,'Folder','▰',()=>openFolder(sub))),...rows(current),move),tabs];
+      }
       const search=input('Search in Files',s.q,'search');search.classList.add('ap-search-field');
       const fill=()=>{
         const q=s.q.trim().toLowerCase();
@@ -441,6 +712,73 @@
       };
       search.oninput=()=>{s.q=search.value;fill();};fill();
       return [add(el('header','ap-top ap-search-top'),icon('▰'),search),b,tabs];
+    },back,ctx);
+  } };
+
+  apps.tasks={name:'Tasks',icon:'tasks',render(host,ctx){
+    const s=ctx.state, practice=window.SageAndroidFinalPractice?.(), voice=practice?.id==='fix-voice-practice-reminder' ? window.SageAndroidDraftSamples?.task[practice.independent?1:0] : null;
+    s.tasks ||= [];s.view ||= 'list';
+    const day=offset=>{const now=new Date();return iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset));};
+    const relative=date=>date===day(0)?'Today':date===day(1)?'Tomorrow':date;
+    const summary=task=>relative(task.date)+' · '+clockText(task.time).join(' ');
+    let draw;
+    const back=()=>{if(s.view==='list')return false;s.view=['edit','confirm-delete'].includes(s.view)&&s.task?'details':'list';draw();return true;};
+    const open=task=>{s.task=task.id;s.view='details';draw();};
+    const start=()=>{s.task=null;s.view='edit';draw();};
+    const useVoice=()=>{
+      if(!voice)return;
+      let item=s.tasks.find(task=>task.id==='voice-task');
+      if(!item){
+        item={id:'voice-task',title:voice.title,date:day(voice.error==='date'?0:1),time:voice.error==='time'?'06:00':voice.time,voice:true};
+        s.tasks.push(item);
+        feedback(ctx,'voice-task-created',{id:item.id,title:item.title,day:relative(item.date),time:item.time});
+      }
+      open(item);
+    };
+    mount(host,'tasks',render=>{
+      draw=render;
+      const task=s.tasks.find(x=>x.id===s.task);
+      if(s.view==='voice'&&voice){
+        return [detailHeader('Practice voice request',back),add(body(),el('p','ap-caption','Sample playback only. No microphone or voice assistant is used.'),
+          el('h2','',voice.request),
+          button('Listen to the sample request',()=>{
+            const audio=document.createElement('audio');audio.src=voice.audio;audio.play?.().catch(()=>ctx.announce?.(voice.request));
+          }),button('Use sample voice request',useVoice,'ap-primary'))];
+      }
+      if(s.view==='edit'){
+        const title=input('Task title',task?.title||''), date=input('Due date',task?.date||day(0),'date'), time=input('Due time',task?.time||'09:00','time');
+        const tomorrow=button('Tomorrow',()=>{date.value=day(1);date.focus();});
+        const current=button('Today',()=>{date.value=day(0);date.focus();});
+        const save=button('Save task',()=>{
+          const value=title.value.trim(), d=date.value, t=time.value;
+          if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){
+            ctx.announce?.('Enter a title, valid date and time.');return;
+          }
+          const item=task||{id:'task-'+makeId(s),done:false};
+          const edited=!!task;
+          Object.assign(item,{title:value,date:d,time:t});
+          if(!task)s.tasks.push(item);
+          open(item);
+          feedback(ctx,'task-saved',{id:item.id,title:item.title,day:relative(d),time:t,edited,voice:!!item.voice,duplicate:s.tasks.filter(x=>x.title===item.title).length>1});
+        },'ap-primary');
+        return [detailHeader(task?'Edit task':'New task',back),add(body(),title,section('Date and time'),current,tomorrow,date,time,save)];
+      }
+      if(s.view==='confirm-delete'&&task){
+        return [detailHeader('Remove practice task',back),add(body(),el('p','','Remove “'+task.title+'” from the practice list?'),
+          button('Delete task',()=>{s.tasks=s.tasks.filter(x=>x!==task);s.task=null;s.view='list';render();}),button('Keep task',back))];
+      }
+      if(s.view==='details'&&task){
+        const verify=button('Verify due time',()=>{
+          feedback(ctx,'task-reviewed',{id:task.id,title:task.title,day:relative(task.date),time:task.time,voice:!!task.voice,duplicate:s.tasks.filter(x=>x.title===task.title).length>1});
+          ctx.announce?.('Practice due time: '+summary(task)+'. No real alert is scheduled.');
+        },'ap-primary');
+        return [detailHeader('Task details',back),add(body(),el('h2','',task.title),el('p','ap-chip-static',summary(task)),el('p','ap-caption','Scheduled in this practice phone only. No real notification.'),
+          button('Edit task',()=>{s.view='edit';render();}),verify,
+          button(task.done?'Undo completion':'Mark complete',()=>{task.done=!task.done;render();}),
+          button('Remove practice task',()=>{s.view='confirm-delete';render();}))];
+      }
+      return [heading('Tasks'),add(body(),...s.tasks.map(x=>line(x.title,summary(x),x.done?'☑':'◻',()=>open(x))),!s.tasks.length?el('p','ap-empty','No practice tasks yet.'):null),
+        foot(fab('New task','+',start),voice?button('Practice voice request',()=>{s.view='voice';render();}):null)];
     },back,ctx);
   } };
 
