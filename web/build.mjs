@@ -1,4 +1,4 @@
-import { chmod, cp, mkdir, readdir, rename, rm, mkdtemp, stat, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readdir, readFile, rename, rm, mkdtemp, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +26,41 @@ try {
     }
   }
   await copyAssets(source, simulator);
+  // Publish web-only styling and social assets without altering the practice
+  // source shared with the standalone simulator.
+  for (const asset of ['site-polish.css', 'share-card.png']) await cp(join(root, 'web', asset), join(simulator, asset));
+  const origin = 'https://sage-learning-web.vercel.app';
+  const description = 'Build confidence with a pretend iPhone or Android. Practice real phone skills without changing anything on your own phone.';
+  for (const file of ['index.html', 'android.html', 'lessons.html', 'account.html']) {
+    const entry = join(simulator, file);
+    const page = await readFile(entry, 'utf8');
+    let extra = '<link rel="stylesheet" href="./site-polish.css?v=1">';
+    if (file === 'index.html' || file === 'android.html') {
+      const canonical = origin + (file === 'android.html' ? '/android.html' : '/');
+      const image = origin + '/share-card.png';
+      extra += [
+        '<link rel="canonical" href="' + canonical + '">',
+        '<meta name="description" content="' + description + '">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="SAGE">',
+        '<meta property="og:title" content="SAGE | Practice phone skills">',
+        '<meta property="og:description" content="' + description + '">',
+        '<meta property="og:url" content="' + canonical + '">',
+        '<meta property="og:image" content="' + image + '">',
+        '<meta property="og:image:type" content="image/png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Sage, a smiling green leaf, stands beside the words Practice phone skills.">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content="SAGE | Practice phone skills">',
+        '<meta name="twitter:description" content="' + description + '">',
+        '<meta name="twitter:image" content="' + image + '">',
+        '<meta name="twitter:image:alt" content="Sage, a smiling green leaf, stands beside the words Practice phone skills.">'
+      ].join('');
+    }
+    if (!page.includes('</head>')) throw new Error('Missing HTML head: ' + file);
+    await writeFile(entry, page.replace('</head>', extra + '</head>'));
+  }
   const endpoint = process.env.SAGE_SUPABASE_URL?.trim() || '';
   const key = process.env.SAGE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
   if (endpoint || key) {

@@ -1,0 +1,38 @@
+/* Web-only rhythm and legibility adjustments; keeps the existing Garden Journey. */
+:root {
+  --sg-action: #2E7D24;
+  --sg-action-edge: #225D1B;
+  --sg-shadow-sm: 0 1px 2px #1F462A14, 0 4px 14px -6px #1F462A20;
+  --sg-shadow: 0 2px 6px #1F462A12, 0 18px 40px -18px #1F462A40;
+}
+
+.sg-app .sg-btn:disabled, .sg-app .sg-btn[aria-disabled="true"] { --b-ink: var(--sg-ink-soft); }
+.sg-app .sg-input:focus-visible { outline: 3px solid var(--sg-focus); outline-offset: 3px; box-shadow: none; }
+.sg-app .sg-unit-list:focus-visible { outline-color: #fff; outline-offset: -4px; }
+
+/* Align Settings section headings, preferences and FAQ along one start edge. */
+.sg-view-settings { --sg-settings-inset: .65rem; }
+.sg-view-settings :is(.sg-page-head, .sg-set-group > .sg-sub) { padding-inline: var(--sg-settings-inset); }
+.sg-view-settings .sg-set-row.sg-set-row { padding-inline: var(--sg-settings-inset); }
+.sg-faq-toggle .sg-icon { transition-timing-function: var(--sg-ease-inout); }
+.sg-faq-answer { transition-timing-function: var(--sg-ease-inout), linear; }
+
+/* Add readable words to visual nodes; their buttons already carry accessible state. */
+.sg-stop > .sg-node-label { max-inline-size: min(11rem, 48vw); overflow-wrap: anywhere; }
+.pp-large-text .sg-stop > .sg-node-label { max-inline-size: min(12rem, 50vw); }
+.sg-stop.is-done > .sg-node-label::after,
+.sg-stop:has(> .sg-node.is-started:not(.is-current)) > .sg-node-label::after {
+  display: block; width: fit-content; margin: .3rem auto 0; padding: .1rem .5rem;
+  border-radius: 999px; font: 700 .85em/1.35 var(--sg-font);
+}
+.sg-stop.is-done > .sg-node-label::after {
+  content: "Completed"; color: var(--sg-gold-ink); background: var(--sg-gold-pale);
+}
+.sg-stop:has(> .sg-node.is-started:not(.is-current)) > .sg-node-label::after {
+  content: "In progress"; color: var(--sg-ok-ink); background: var(--sg-ok-pale);
+}
+.sg-pop { box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--u-edge, var(--sg-deep)) 36%, transparent); }
+
+@supports (height: 100svh) {
+  .sg-ob .ob-screen { min-block-size: 100svh; min-height: 100svh; }
+}
