@@ -325,11 +325,11 @@
 .sg-fx-launch { position: absolute; border-radius: 50%; will-change: transform; }
 .sg-fx-sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, #fff0, #ffffffa6, #fff0); pointer-events: none; }
 
-.pp-reduce-motion .sg-app *, .pp-reduce-motion .sg-dialog, .pp-reduce-motion .sg-fx-layer * {
+.pp-reduce-motion .sg-app *, .pp-reduce-motion .sg-app *::before, .pp-reduce-motion .sg-app *::after, .pp-reduce-motion .sg-dialog, .pp-reduce-motion .sg-fx-layer * {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sg-app *, .sg-dialog, .sg-fx-layer * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .sg-app *, .sg-app *::before, .sg-app *::after, .sg-dialog, .sg-fx-layer * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
   .sg-btn, .sg-card, .sg-chip, .sg-option { border: 2px solid ButtonText; }

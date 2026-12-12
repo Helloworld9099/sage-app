@@ -15,7 +15,8 @@
 .sg-m .m-pupils { transform: translate(calc(var(--lx) * 1px), calc(var(--ly) * 1px)); transition: transform 240ms cubic-bezier(.22, 1, .36, 1); }
 .sg-m .m-brows path { transform-box: fill-box; transform-origin: center; transition: transform 300ms cubic-bezier(.22, 1, .36, 1); }
 .sg-m .m-open { transform-origin: 60px 92px; }
-.sg-m :is(.m-eyes-happy, .m-open, .m-o, .m-phone, .m-finger, .m-sparkles, .m-think, .m-waves) { display: none; }
+.sg-m :is(.m-eyes-happy, .m-open, .m-o, .m-phone, .m-finger, .m-sparkles, .m-think, .m-waves, .m-prop, .m-jar) { display: none; }
+.sg-m :is(.m-prop, .m-lid, .m-jar-leaf, .m-jar-glow) { transform-box: view-box; }
 .sg-m .m-fx :is(path, circle) { transform-box: fill-box; transform-origin: center; }
 
 /* ---- idle: breathing, blinking, a swaying tuft ---- */
@@ -91,6 +92,60 @@
 .sg-m[data-mood="celebrate"] .m-sparkles path:nth-child(3) { animation-delay: .45s; }
 .sg-m[data-mood="celebrate"] .m-sparkles path:nth-child(4) { animation-delay: .65s; }
 
+/* ---- listen: leans toward the answers, brows up, a slow attentive nod ---- */
+.sg-m[data-mood="listen"] { --lx: 2.6; --ly: 2; }
+.sg-m[data-mood="listen"] .m-rig { transform: rotate(4deg); animation: m-attend 3.4s ease-in-out 600ms infinite; }
+.sg-m[data-mood="listen"] .m-arm-l { transform: rotate(-38deg); }
+.sg-m[data-mood="listen"] .m-arm-r { transform: rotate(36deg); }
+.sg-m[data-mood="listen"] .m-brows path { transform: translateY(-2.6px); }
+.sg-m[data-mood="listen"] .m-tuft { animation-duration: 3.6s; }
+
+/* ---- nod: acknowledges a choice — two quick nods, happy eyes, a little fist ---- */
+.sg-m[data-mood="nod"] { --lx: 1.5; --ly: 1.5; }
+.sg-m[data-mood="nod"] .m-rig { animation: m-nod 620ms cubic-bezier(.33, 0, .2, 1) 1; }
+.sg-m[data-mood="nod"] .m-arm-r { transform: rotate(-82deg); }
+.sg-m[data-mood="nod"] .m-arm-r .m-arm-i { animation: m-pump-r 220ms ease-in-out 80ms 2 alternate; }
+.sg-m[data-mood="nod"] .m-arm-l { transform: rotate(-20deg); }
+.sg-m[data-mood="nod"] :is(.m-eyes-happy) { display: inline; }
+.sg-m[data-mood="nod"] .m-eyes-open { display: none; }
+.sg-m[data-mood="nod"] .m-brows path { transform: translateY(-2.4px); }
+
+/* ---- hold: proudly shows the learner's phone beside its face ---- */
+.sg-m[data-mood="hold"] { --lx: -.6; --ly: .4; }
+.sg-m[data-mood="hold"] .m-rig { transform: rotate(-2deg); }
+.sg-m[data-mood="hold"] .m-arm-r { transform: rotate(-120deg); }
+.sg-m[data-mood="hold"] .m-arm-r .m-arm-i { animation: m-present 2.8s ease-in-out infinite alternate; }
+.sg-m[data-mood="hold"] .m-arm-l { transform: rotate(14deg); }
+.sg-m[data-mood="hold"] .m-prop { display: inline; transform-origin: 105px 113px; transform: rotate(120deg); }
+.sg-m[data-prop="iphone"] .m-prop-android, .sg-m[data-prop="android"] .m-prop-iphone { display: none; }
+.sg-m[data-mood="hold"] .m-brows path { transform: translateY(-1.6px); }
+
+/* ---- keep: hugs a jar holding a golden leaf; the lid can close on it ---- */
+.sg-m[data-mood="keep"] { --lx: 0; --ly: .6; }
+.sg-m[data-mood="keep"] .m-jar { display: inline; }
+.sg-m[data-mood="keep"] .m-arm-l { transform: rotate(-70deg); }
+.sg-m[data-mood="keep"] .m-arm-r { transform: rotate(70deg); }
+.sg-m[data-mood="keep"] .m-rig { animation: m-cradle 3.2s ease-in-out infinite alternate; }
+.sg-m[data-mood="keep"] .m-jar-glow { transform-origin: 60px 116px; animation: m-glow 2.4s ease-in-out infinite; }
+.sg-m[data-mood="keep"] .m-lid { transform-origin: 48.5px 101px; }
+.sg-m.is-open-jar .m-lid { transform: translate(-3px, -8px) rotate(-24deg); }
+.sg-m.is-sealed .m-lid { animation: m-seal 620ms cubic-bezier(.34, 1.56, .64, 1) 1; }
+.sg-m.is-sealed .m-jar-leaf { transform-origin: 60px 116px; animation: m-leaf-settle 700ms cubic-bezier(.34, 1.56, .64, 1) 1; }
+.sg-m.is-sealed[data-mood="keep"] :is(.m-eyes-happy) { display: inline; }
+.sg-m.is-sealed[data-mood="keep"] .m-eyes-open { display: none; }
+.sg-m .m-lid { transition: transform 360ms cubic-bezier(.34, 1.56, .64, 1); }
+
+/* Noticing someone: eyes widen and brows lift (used by the introduction). */
+.sg-m.is-noticing .m-eye { transform-box: fill-box; transform-origin: center; transform: scale(1.08, 1.12); transition: transform 160ms cubic-bezier(.34, 1.56, .64, 1); }
+.sg-m.is-noticing .m-brows path { transform: translateY(-4px); }
+
+@keyframes m-attend { 0%, 70%, 100% { transform: rotate(4deg); } 78% { transform: rotate(6deg) translateY(1.4px); } 86% { transform: rotate(3.5deg); } }
+@keyframes m-nod { 0% { transform: none; } 22% { transform: translateY(3px) rotate(3deg) scale(1.03, .96); } 44% { transform: translateY(-1px) rotate(-1deg); } 66% { transform: translateY(2.4px) rotate(2deg) scale(1.02, .97); } 100% { transform: none; } }
+@keyframes m-present { from { transform: rotate(0); } to { transform: rotate(-7deg); } }
+@keyframes m-cradle { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes m-glow { 0%, 100% { transform: scale(.85); opacity: .7; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes m-seal { 0% { transform: translate(-3px, -8px) rotate(-24deg); } 55% { transform: translateY(1.5px) rotate(2deg); } 100% { transform: none; } }
+@keyframes m-leaf-settle { 0% { transform: translateY(-14px) scale(.7) rotate(-20deg); } 100% { transform: none; } }
 @keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.018, .982); } }
 @keyframes m-sway { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
 @keyframes m-blink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }

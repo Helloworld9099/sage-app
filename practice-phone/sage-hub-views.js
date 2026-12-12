@@ -86,6 +86,8 @@
         '<label class="sg-switch sg-set-row"><span class="sg-switch-text"><strong>Larger text</strong></span><input type="checkbox" data-sg-pref="large" data-sg-focus="pref:large"' + (prefs.large ? ' checked' : '') + '><span class="sg-switch-track" aria-hidden="true"></span></label>' +
         '<label class="sg-switch sg-set-row"><span class="sg-switch-text"><strong>Reduce motion</strong>' + (osReduced ? '<span class="sg-muted sg-small">On in your device settings</span>' : '') + '</span><input type="checkbox" data-sg-pref="motion" data-sg-focus="pref:motion"' + (prefs.motion || osReduced ? ' checked' : '') + (osReduced ? ' disabled' : '') + '><span class="sg-switch-track" aria-hidden="true"></span></label>' +
         '</div></section>' +
+        '<section class="sg-set-group" aria-labelledby="sgSetIntro"><h2 id="sgSetIntro" class="sg-sub">Introduction</h2><div class="sg-set-list">' +
+        '<button type="button" class="sg-set-row" data-sg-action="meet-sage" data-sg-focus="settings:meet-sage"><span class="sg-row-text"><strong>Replay Meet Sage</strong></span><span class="sg-set-value">' + icon('next') + '</span></button></div></section>' +
         '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">FAQ</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
           '<div class="sg-faq-item"><button type="button" class="sg-faq-toggle" data-sg-focus="faq:' + i + '" aria-expanded="false" aria-controls="sgFaqAnswer' + i + '">' +
           '<span>' + esc(q) + '</span>' + icon('next') + '</button><div class="sg-faq-answer" id="sgFaqAnswer' + i + '" aria-hidden="true"><div><p>' + esc(a) + '</p></div></div></div>').join('') + '</div></section>' +

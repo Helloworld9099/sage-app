@@ -51,9 +51,9 @@ test('unit colours: white icons on faces reach 3:1 and text on edges reaches 4.5
   for (let n = 0; n < 4; n += 1) assert.ok(SageArt.unitStyle('android', n).face, 'Android unit ' + n);
 });
 
-test('Sage has eight distinct, well-formed moods and keeps the legacy names working', () => {
+test('Sage has twelve distinct, well-formed moods and keeps the legacy names working', () => {
   const {SageMascot} = load('sage-mascot.js');
-  assert.deepEqual(Array.from(SageMascot.MOODS), ['idle', 'welcome', 'teach', 'point', 'demo', 'think', 'encourage', 'celebrate']);
+  assert.deepEqual(Array.from(SageMascot.MOODS), ['idle', 'welcome', 'teach', 'point', 'demo', 'think', 'encourage', 'celebrate', 'listen', 'nod', 'hold', 'keep']);
   for (const mood of [...SageMascot.MOODS, 'happy', 'wave', 'cheer']) {
     const svg = SageMascot.svg({mood});
     assert.ok(balanced(svg), mood);

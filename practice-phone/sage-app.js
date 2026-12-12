@@ -405,6 +405,8 @@
     if (action === 'problem') { helpQuery = el.dataset.q; helpMore = false; const input = root.querySelector('#sgHelpInput'); if (input) input.value = helpQuery; updateHelp(true); input?.focus(); }
     if (action === 'help-clear') { helpQuery = ''; const input = root.querySelector('#sgHelpInput'); input.value = ''; updateHelp(true); input.focus(); }
     if (action === 'help-more') { helpMore = true; updateHelp(false); root.querySelectorAll('#sgHelpResults .sg-results .sg-row')[3]?.focus(); }
+    if (action === 'warmup') { closePop(false); window.SageOnboarding?.replayWarmup(); }
+    if (action === 'meet-sage') window.SageOnboarding?.start({replay: true});
   });
   document.addEventListener('click', event => { if (hubVisible() && !root.contains(event.target)) closePop(false); });
   root.addEventListener('keydown', event => { if (event.key === 'Escape' && view.querySelector('.sg-pop')) { event.preventDefault(); closePop(true); } });

@@ -80,7 +80,7 @@ async function launch() {
   return browser;
 }
 
-async function page(browser, listeners, {width = 390, height = 844, dpr = 2, mobile = true, reducedMotion = false} = {}) {
+async function page(browser, listeners, {width = 390, height = 844, dpr = 2, mobile = true, reducedMotion = false, freshOnboarding = false} = {}) {
   const {targetId} = await browser.send('Target.createTarget', {url: 'about:blank'});
   const {sessionId} = await browser.send('Target.attachToTarget', {targetId, flatten: true});
   const send = (method, params) => browser.send(method, params, sessionId);
@@ -88,6 +88,7 @@ async function page(browser, listeners, {width = 390, height = 844, dpr = 2, mob
   const onEvent = msg => { if (msg.sessionId === sessionId) events.push(msg); };
   listeners.add(onEvent);
   await send('Page.enable');
+  if (!freshOnboarding) await send('Page.addScriptToEvaluateOnNewDocument', {source: 'try { if (!localStorage.getItem("sage-onboarding-v1")) localStorage.setItem("sage-onboarding-v1", JSON.stringify({status:"skipped", reason:"browser-test-fixture"})); } catch {}'});
   await send('Runtime.enable');
   const errors = [];
   listeners.add(msg => {
