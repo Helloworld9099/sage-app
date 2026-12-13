@@ -35,7 +35,8 @@ test.before(async () => {
     const headers = Object.fromEntries(cfg.headers[0].headers.map(({key,value}) => [key,value]));
     const old = cfg.redirects.find(x => x.source === pathname);
     if (old) { res.writeHead(307, {...headers, Location: old.destination + url.search}); res.end(); return; }
-    const requested = pathname === '/' ? '/index.html' : pathname.replace(/^\/practice-phone\//, '/');
+    const route = cfg.rewrites.find(x => x.source === pathname);
+    const requested = route?.destination || (pathname === '/' ? '/index.html' : pathname.replace(/^\/practice-phone\//, '/'));
     if (requested === '/vendor/supabase-2.120.0.js') { res.writeHead(200,{...headers,'Content-Type':'text/javascript'});res.end(mock);return; }
     if (requested === '/sage-account-config.js' && req.headers.cookie?.includes('account-fixture=yes')) {
       res.writeHead(200,{...headers,'Content-Type':'text/javascript'});
@@ -69,6 +70,7 @@ test('built SAGE keeps the bare homepage and works with enforced CSP and old lin
     await sleep(440);
     assert.equal(await p.eval('location.href'),origin + '/');
     await p.goto(origin + '/practice-phone/android.html#settings');
+    assert.equal(await p.eval('location.href'), origin + '/lessons-android#settings');
     assert.equal(await p.eval('document.querySelector("#sgView").dataset.view'),'settings');
     assert.equal(await p.eval('Boolean(document.querySelector("#sgSetAccount"))'),false);
     await p.eval('document.querySelector(".sg-faq-toggle").click()');
@@ -86,7 +88,7 @@ test('optional account UI creates and verifies using provider calls, rejects wro
     await p.eval('document.cookie = "account-fixture=yes; Path=/"');
     await p.goto(origin + '/#settings');
     await p.goto(origin + '/android.html#settings');
-    assert.equal(await p.eval('document.querySelector("a[href^=\\"./account.html\\"]")?.textContent.trim()'),'Create account or sign in');
+    assert.equal(await p.eval('document.querySelector("a[href^=\\"/account?\\"]")?.textContent.trim()'),'Create account or sign in');
     await p.goto(origin + '/account.html');
     await sleep(150);
     await p.eval('document.querySelector("#account-email").value="learner@example.test"; document.querySelector("#account-email-form").requestSubmit()');
@@ -107,5 +109,23 @@ test('optional account UI creates and verifies using provider calls, rejects wro
     await sleep(80);
     assert.equal(await p.eval('window.lastOtp.options.shouldCreateUser'),false);
     assert.deepEqual(p.errors,[]);
+  } finally { await p.close(); }
+});
+
+test('clean pages retain legacy query and fragment and use clean internal links', {skip}, async () => {
+  const p = await browser.newPage({width: 390,height: 844});
+  try {
+    await p.goto(origin + '/android.html#lessons');
+    assert.equal(await p.eval('location.pathname'), '/lessons-android');
+    assert.equal(await p.eval('location.hash'), '#lessons');
+    assert.equal(await p.eval('document.querySelectorAll(".sg-node").length') > 100, true);
+    assert.equal(await p.eval('document.querySelector("link[rel=canonical]").pathname'), '/lessons-android');
+    await p.goto(origin + '/practice-phone/account.html?device=android#info');
+    assert.equal(await p.eval('location.pathname + location.search + location.hash'), '/account?device=android#info');
+    assert.equal(await p.eval('document.querySelector("#go-back").pathname'), '/lessons-android');
+    await p.goto(origin + '/lessons.html#guide-12');
+    assert.equal(await p.eval('location.pathname + location.hash'), '/lessons#guide-12');
+    assert.equal(await p.eval('document.querySelector("#mastCatalog").pathname'), '/');
+    assert.deepEqual(p.errors, []);
   } finally { await p.close(); }
 });
