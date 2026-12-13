@@ -13,7 +13,7 @@ const mime = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '
 let app, browser, origin;
 const mock = `
 window.supabase = {createClient() {
-  return {auth: {
+  return {async rpc(name) { window.lastRpc = name; if(name !== 'delete_my_account' || window.failDeletion || !sessionStorage.getItem('fixture-session'))return {error:{code:'fixture_error'}}; sessionStorage.removeItem('fixture-session'); return {data:null}; }, auth: {
     async getSession() { return {data: {session: JSON.parse(sessionStorage.getItem('fixture-session'))}}; },
     async signInWithOtp(args) { window.lastOtp = args; return {}; },
     async verifyOtp({email, token}) {
@@ -128,4 +128,45 @@ test('clean pages retain legacy query and fragment and use clean internal links'
     assert.equal(await p.eval('document.querySelector("#mastCatalog").pathname'), '/');
     assert.deepEqual(p.errors, []);
   } finally { await p.close(); }
+});
+
+test('legal pages use clean routes and link from both Settings screens', {skip}, async () => {
+ const p=await browser.newPage({width:320,height:780});
+ try{
+   for(const route of ['/#settings','/lessons-android#settings']){
+     await p.goto(origin+route);
+     assert.equal(await p.eval('document.querySelectorAll("#sgSetLegal").length'),1);
+     for(const name of ['privacy','terms','support','data-rights']) assert.ok(await p.eval('Array.from(document.querySelectorAll("#sgSetLegal + div a, [aria-labelledby=sgSetLegal] a")).some(a=>a.pathname==='+JSON.stringify('/'+name)+')'));
+   }
+   for(const name of ['privacy','terms','support','data-rights']){
+     await p.goto(origin+'/practice-phone/'+name+'.html');
+     assert.equal(await p.eval('location.pathname'),'/'+name);
+     assert.ok(await p.eval('document.querySelector(".legal-draft").textContent.includes("Draft for review")'));
+     assert.ok(await p.eval('document.documentElement.scrollWidth<=window.innerWidth'));
+   }
+   assert.ok(await p.eval('Array.from(document.querySelectorAll("a")).some(a=>a.pathname==="/account")'));
+   assert.deepEqual(p.errors,[]);
+ }finally{await p.close();}
+});
+test('account deletion requires confirmation and server success; it preserves local progress', {skip}, async()=>{
+ const p=await browser.newPage({width:390,height:844});
+ try {
+   await p.goto(origin+'/');
+   await p.eval('document.cookie="account-fixture=yes; Path=/";sessionStorage.setItem("fixture-session",JSON.stringify({user:{email:"learner@example.test"}}));localStorage.setItem("sage-android-progress-v1:find-app","completed")');
+   await p.goto(origin+'/account');
+   await sleep(120);
+   await p.eval('document.querySelector("#delete-account").click();document.querySelector("#cancel-delete").click()');
+   assert.equal(await p.eval('Boolean(window.lastRpc)'),false);
+   await p.eval('window.failDeletion=true;document.querySelector("#delete-account").click();document.querySelector("#confirm-delete").click()');
+   await sleep(80);
+   assert.match(await p.eval('document.querySelector("#account-status").textContent'),/could not be confirmed/);
+   assert.equal(await p.eval('document.querySelector("#account-signed-in").hidden'),false);
+   await p.eval('window.failDeletion=false;document.querySelector("#confirm-delete").click()');
+   await sleep(80);
+   assert.equal(await p.eval('window.lastRpc'),'delete_my_account');
+   assert.match(await p.eval('document.querySelector("#account-status").textContent'),/account was deleted/);
+   assert.equal(await p.eval('document.querySelector("#account-signed-in").hidden'),true);
+   assert.equal(await p.eval('localStorage.getItem("sage-android-progress-v1:find-app")'),'completed');
+   assert.deepEqual(p.errors,[]);
+ }finally{await p.close();}
 });
