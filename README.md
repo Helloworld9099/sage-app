@@ -1,6 +1,6 @@
 # SAGE Practice Phone
 
-SAGE is a friendly, offline technology teacher for people learning to use a smartphone. Learners practice on a pretend iPhone or Google Pixel-style Android phone, so nothing they do changes a real phone. There are 104 iPhone lessons in 10 topics, 11 Android lessons, guided and on-your-own practice, and free exploration.
+SAGE is a friendly, offline technology teacher for people learning to use a smartphone. Learners practice on a pretend iPhone or Google Pixel-style Android phone, so nothing they do changes a real phone. There are 104 iPhone lessons in 10 topics, 108 Android lessons, guided and on-your-own practice, and free exploration.
 
 Lessons are hands-on: learners drag real sliders, flip switches, swipe from the screen edges, drag icons into folders, type messages and touch-and-hold, with hints and a “Show me” demonstration when they’re stuck. Sage, the app's leaf character, introduces each step, points, demonstrates and celebrates. See [docs/REDESIGN_V3.md](docs/REDESIGN_V3.md) for the current design, screenshots, motion recordings and test results ([V2](docs/REDESIGN_V2.md) for the previous pass), and [docs/SCENE_COVERAGE.md](docs/SCENE_COVERAGE.md) for how each lesson step is practiced.
 
@@ -36,7 +36,7 @@ Four tabs sit at the bottom on phones and down the left side on tablets and comp
 
 In a lesson, the **X** at the top returns to SAGE and your place is saved. Each step shows one instruction from Sage, a practice screen, and **Hint** and **Show me** below it. Every swipe, drag or slider also has a plain button under **Use buttons instead**. On the full practice phones, **Exit** and **Access options** (iPhone) sit above the phone. Each lesson ends with a short celebration, one idea to remember, **Continue**, and real-world steps to try on your own phone; SAGE never claims your real phone has changed. **Reduce motion** in Settings (or the device's own setting) replaces all animation with still poses.
 
-All you need is Python 3 and a browser. There is no Vercel deployment, account sign-in, API key, or build step. The demo runs on your computer and works offline after download. Progress is saved in that browser (or the installed app) only, so use the same browser and port to keep it.
+All you need is Python 3 and a browser. The standalone demo requires no Vercel deployment, account sign-in, API key, or build step. The hosted build supports optional email-code accounts when configured; progress remains local to the browser. The demo runs on your computer and works offline after download. Progress is saved in that browser (or the installed app) only, so use the same browser and port to keep it.
 
 ## Tests
 
@@ -59,3 +59,7 @@ Run `npm run ios:add` only the first time. After changing the simulator, run `np
 In Xcode, select the App target, enable automatic signing, select your Apple developer team, then select your connected iPhone and Run. A free Personal Team supports temporary device testing; an installable Ad Hoc IPA for remote registered testers requires paid Apple Developer membership and an appropriate distribution profile. To export it, archive for a generic iOS device and use the Organizer's Release Testing distribution option. An IPA is not installable merely by emailing it.
 
 The Android APK GitHub Actions workflow remains on the Android test branch; local iOS packaging does not use Actions. The iOS build must be verified on a Mac and physical iPhone.
+
+## Legal and account information
+
+Settings links to draft privacy, terms, support and account-deletion pages. See `docs/LEGAL_LAUNCH_REVIEW.md` and `web/accounts.md` before enabling public accounts.

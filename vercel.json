@@ -74,6 +74,66 @@
       "source": "/practice-phone/account",
       "destination": "/account",
       "permanent": false
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/privacy.html",
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/privacy",
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/terms",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/terms.html",
+      "destination": "/terms",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/terms",
+      "destination": "/terms",
+      "permanent": false
+    },
+    {
+      "source": "/support.html",
+      "destination": "/support",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/support.html",
+      "destination": "/support",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/support",
+      "destination": "/support",
+      "permanent": false
+    },
+    {
+      "source": "/data-rights.html",
+      "destination": "/data-rights",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/data-rights.html",
+      "destination": "/data-rights",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/data-rights",
+      "destination": "/data-rights",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -88,6 +148,22 @@
     {
       "source": "/account",
       "destination": "/account.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/support.html"
+    },
+    {
+      "source": "/data-rights",
+      "destination": "/data-rights.html"
     },
     {
       "source": "/practice-phone/:asset*",

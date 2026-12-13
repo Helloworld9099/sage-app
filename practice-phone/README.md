@@ -16,7 +16,7 @@ Open http://localhost:8000. No build, account, API key, or backend is required.
 
 - **Home:** continue a lesson, describe a problem in your own words, start learning, or explore the practice phone.
 - **Practice basics:** send a photo with the guide, then on your own, and use the flashlight on the full practice iPhone.
-- **Learn:** 104 iPhone lessons in 10 topics (or 11 Android lessons in 4 topics), as a lesson path or a searchable list.
+- **Learn:** 104 iPhone lessons in 10 topics (or 108 Android lessons in 10 topics), as a lesson path or a searchable list.
 
 In lessons, the **X** at the top returns to SAGE; on the full practice phones, use **Exit** above the phone. Contacts, photos, messages, calls, and system controls are simulated. This is a standalone SAGE prototype; it does not include the broader SAGE app, personal data, or hosting configuration.
 

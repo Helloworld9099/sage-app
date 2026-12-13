@@ -88,6 +88,7 @@
         '</div></section>' +
         '<section class="sg-set-group" aria-labelledby="sgSetIntro"><h2 id="sgSetIntro" class="sg-sub">Introduction</h2><div class="sg-set-list">' +
         '<button type="button" class="sg-set-row" data-sg-action="meet-sage" data-sg-focus="settings:meet-sage"><span class="sg-row-text"><strong>Replay Meet Sage</strong></span><span class="sg-set-value">' + icon('next') + '</span></button></div></section>' +
+        '<section class="sg-set-group" aria-labelledby="sgSetLegal"><h2 id="sgSetLegal" class="sg-sub">Legal and support</h2><div class="sg-set-list"><a class="sg-set-row" href="./privacy.html">Privacy policy <span class="sg-set-value">Draft</span></a><a class="sg-set-row" href="./terms.html">Terms of service <span class="sg-set-value">Draft</span></a><a class="sg-set-row" href="./support.html">Support</a><a class="sg-set-row" href="./data-rights.html">Data and account deletion</a></div></section>' +
         '<section class="sg-set-group" aria-labelledby="sgSetHelp"><h2 id="sgSetHelp" class="sg-sub">FAQ</h2><div class="sg-set-list sg-faq">' + faq.map(([q, a], i) =>
           '<div class="sg-faq-item"><button type="button" class="sg-faq-toggle" data-sg-focus="faq:' + i + '" aria-expanded="false" aria-controls="sgFaqAnswer' + i + '">' +
           '<span>' + esc(q) + '</span>' + icon('next') + '</button><div class="sg-faq-answer" id="sgFaqAnswer' + i + '" aria-hidden="true"><div><p>' + esc(a) + '</p></div></div></div>').join('') + '</div></section>' +

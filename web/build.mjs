@@ -8,7 +8,7 @@ const target = join(root, 'dist');
 const allowed = /\.(?:html|css|js|ttf|otf|woff2?|png|jpe?g|svg|gif|webp|ico|txt)$/i;
 const build = await mkdtemp(join(root, '.sage-web-'));
 try {
-  for (const file of ['lessons.html', 'index.html', 'android.html']) {
+  for (const file of ['lessons.html', 'index.html', 'android.html', 'account.html', 'privacy.html', 'terms.html', 'support.html', 'data-rights.html']) {
     if (!(await stat(join(source, file))).isFile()) throw new Error(`Missing SAGE entry: ${file}`);
   }
   const simulator = build;
@@ -31,12 +31,12 @@ try {
   for (const asset of ['site-polish.css', 'share-card.png']) await cp(join(root, 'web', asset), join(simulator, asset));
   const origin = 'https://sage-learning-web.vercel.app';
   // These paths are for the web build only. Native source retains file-based routes.
-  const routes = new Map([['index','/'], ['android','/lessons-android'], ['lessons','/lessons'], ['account','/account']]);
+  const routes = new Map([['index','/'], ['android','/lessons-android'], ['lessons','/lessons'], ['account','/account'], ['privacy','/privacy'], ['terms','/terms'], ['support','/support'], ['data-rights','/data-rights']]);
   for (const file of await readdir(simulator)) {
     if (!/\.(html|js)$/.test(file)) continue;
     const entry = join(simulator, file);
     const before = await readFile(entry, 'utf8');
-    let after = before.replace(/\.\/(index|android|lessons|account)\.html\b/g, (_, name) => routes.get(name));
+    let after = before.replace(/\.\/(index|android|lessons|account|privacy|terms|support|data-rights)\.html\b/g, (_, name) => routes.get(name));
     if (file === 'sage-app.js') after = after.replace('/lessons\\.html|practice=/', '/(?:^|\\/)lessons(?:#|$)|practice=/');
     if (after !== before) await writeFile(entry, after);
   }
@@ -77,7 +77,7 @@ try {
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(endpoint) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))
       throw new Error('Set both SAGE_SUPABASE_URL and a Supabase publishable key. Never use a secret key.');
     const vendor = join(simulator, 'vendor');
-    await mkdir(vendor);
+    await mkdir(vendor, {recursive: true});
     const sdk = join(root, 'node_modules', '@supabase', 'supabase-js');
     await cp(join(sdk, 'dist', 'umd', 'supabase.js'), join(vendor, 'supabase-2.120.0.js'));
     await cp(join(sdk, 'LICENSE'), join(vendor, 'supabase-LICENSE.txt'));
