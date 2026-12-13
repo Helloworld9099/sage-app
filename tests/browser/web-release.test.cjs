@@ -118,8 +118,8 @@ test('clean pages retain legacy query and fragment and use clean internal links'
     await p.goto(origin + '/android.html#lessons');
     assert.equal(await p.eval('location.pathname'), '/lessons-android');
     assert.equal(await p.eval('location.hash'), '#lessons');
-    assert.equal(await p.eval('document.querySelectorAll(".sg-node").length') > 100, true);
-    assert.equal(await p.eval('document.querySelector("link[rel=canonical]").pathname'), '/lessons-android');
+    assert.equal(await p.eval('document.querySelectorAll("[data-sg-lesson][data-android-start]").length'), 108);
+    assert.equal(await p.eval('new URL(document.querySelector("link[rel=canonical]").href).pathname'), '/lessons-android');
     await p.goto(origin + '/practice-phone/account.html?device=android#info');
     assert.equal(await p.eval('location.pathname + location.search + location.hash'), '/account?device=android#info');
     assert.equal(await p.eval('document.querySelector("#go-back").pathname'), '/lessons-android');
