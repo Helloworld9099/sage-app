@@ -62,4 +62,4 @@ The Android APK GitHub Actions workflow remains on the Android test branch; loca
 
 ## Legal and account information
 
-Settings links to draft privacy, terms, support and account-deletion pages. See `docs/LEGAL_LAUNCH_REVIEW.md` and `web/accounts.md` before enabling public accounts.
+Settings links to the privacy policy, terms of service, support and account-deletion pages. See `docs/LEGAL_LAUNCH_REVIEW.md` and `web/accounts.md` before enabling public accounts.

@@ -8,7 +8,5 @@ body {margin:0;background:#f7faf5;color:#23362b;font-family:system-ui,-apple-sys
 .legal-main nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 .legal-main nav a{display:inline-flex;align-items:center;min-height:44px}
 .legal-main a:focus-visible{outline:3px solid #2863a8;outline-offset:3px}
-.legal-main .legal-draft{background:#fff5d9;border:1px solid #ad8b3d;border-radius:12px;padding:12px 16px}
-.legal-main .legal-draft p{margin:.35rem 0}
 .legal-main footer{margin-top:2rem;border-top:1px solid #c6d4c8;padding-top:1rem}
 html.pp-large-text .legal-main{font-size:1.25rem}

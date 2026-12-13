@@ -141,7 +141,8 @@ test('legal pages use clean routes and link from both Settings screens', {skip},
    for(const name of ['privacy','terms','support','data-rights']){
      await p.goto(origin+'/practice-phone/'+name+'.html');
      assert.equal(await p.eval('location.pathname'),'/'+name);
-     assert.ok(await p.eval('document.querySelector(".legal-draft").textContent.includes("Draft for review")'));
+     assert.ok(await p.eval('Boolean(document.querySelector(".legal-main h1"))'));
+     assert.equal(await p.eval('document.querySelectorAll(".legal-main aside").length'),0);
      assert.ok(await p.eval('document.documentElement.scrollWidth<=window.innerWidth'));
    }
    assert.ok(await p.eval('Array.from(document.querySelectorAll("a")).some(a=>a.pathname==="/account")'));
