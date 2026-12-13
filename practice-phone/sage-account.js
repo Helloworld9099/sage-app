@@ -13,6 +13,7 @@
     emailForm.hidden = screen !== 'email';
     codeForm.hidden = screen !== 'code';
     signedIn.hidden = screen !== 'signed';
+    q('delete-confirmation').hidden = true;
     title.textContent = label;
     if (moveFocus) (screen === 'email' ? emailInput : screen === 'code' ? codeInput : title).focus();
   };
@@ -37,7 +38,7 @@
     clearTimeout(timer);
     switchScreen('signed', 'Your SAGE account', moveFocus);
   }
-  const actions = [...document.querySelectorAll('form button, #sign-out')];
+  const actions = [...document.querySelectorAll('form button, #sign-out, #delete-account, #cancel-delete, #confirm-delete')];
   async function run(task) {
     if (busy) return;
     busy = true;
@@ -82,6 +83,20 @@
     q('change-mode').addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; status(''); showEmail(); });
     q('change-email').addEventListener('click', () => { status(''); showEmail(); });
     q('resend-code').addEventListener('click', () => { if (Date.now() >= resendAt) run(sendCode); });
+    q('delete-account').addEventListener('click', () => { if(busy || signedIn.hidden)return; q('delete-confirmation').hidden=false; q('cancel-delete').focus(); });
+    q('cancel-delete').addEventListener('click', () => { q('delete-confirmation').hidden=true; q('delete-account').focus(); });
+    q('confirm-delete').addEventListener('click', () => {
+      if(busy || signedIn.hidden || q('delete-confirmation').hidden)return;
+      run(async () => {
+        const {data: sessionData, error: sessionError}=await client.auth.getSession();
+        if(sessionError || !sessionData?.session){status('Sign in again before deleting your account.');return;}
+        const {error}=await client.rpc('delete_my_account');
+        if(error){status('Account deletion could not be confirmed. Try again or contact support.');return;}
+        try {await client.auth.signOut({scope:'local'});}catch {/* server confirmed account removal */}
+        q('account-identity').textContent=''; email='';emailInput.value='';mode='signin';showEmail();
+        status('Your SAGE account was deleted. Local practice progress remains on this device.');
+      });
+    });
     q('sign-out').addEventListener('click', () => run(async () => {
       const {error} = await client.auth.signOut({scope: 'local'});
       if (error) { status('We couldn’t sign you out. Check your connection and try again.'); return; }

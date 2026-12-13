@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./sage-hub.css">
   <link rel="stylesheet" href="./sage-account.css">
   <script src="./sage-account-config.js?v=1" defer></script>
-  <script src="./sage-account.js?v=1" defer></script>
+  <script src="./sage-account.js?v=2" defer></script>
 </head>
 <body>
   <main class="sg-app sg-account-page">
@@ -36,7 +36,15 @@
     <section id="account-signed-in" hidden>
       <p>Signed in as <strong id="account-identity"></strong>.</p>
       <button class="sg-btn sg-btn-secondary" id="sign-out" type="button">Sign out</button>
+      <button class="sg-btn sg-btn-secondary" id="delete-account" type="button">Delete my SAGE account</button>
+      <section id="delete-confirmation" aria-labelledby="delete-title" hidden>
+        <h2 id="delete-title">Permanently delete your account?</h2>
+        <p>This deletes your SAGE account and any backed-up SAGE lessons, including backups from the app if it uses the same account. Practice records on this device remain. This cannot be undone.</p>
+        <button class="sg-btn sg-btn-secondary" id="cancel-delete" type="button">Cancel</button>
+        <button class="sg-btn sg-btn-danger" id="confirm-delete" type="button">Yes, delete my account</button>
+      </section>
     </section>
+    <p><a href="./privacy.html">Privacy policy (draft)</a> · <a href="./terms.html">Terms of service (draft)</a> · <a href="./data-rights.html">Account deletion</a> · <a href="./support.html">Support</a></p>
     <p class="sg-muted">An account is optional. Your practice progress and streaks stay on this device.</p>
   </main>
 </body>
