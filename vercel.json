@@ -6,17 +6,89 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/practice-phone/index.html",
       "destination": "/",
       "permanent": false
     },
     {
-      "source": "/index.html",
+      "source": "/android.html",
+      "destination": "/lessons-android",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/android.html",
+      "destination": "/lessons-android",
+      "permanent": false
+    },
+    {
+      "source": "/lessons.html",
+      "destination": "/lessons",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/lessons.html",
+      "destination": "/lessons",
+      "permanent": false
+    },
+    {
+      "source": "/account.html",
+      "destination": "/account",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/account.html",
+      "destination": "/account",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone",
       "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/android",
+      "destination": "/lessons-android",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/android",
+      "destination": "/lessons-android",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/lessons-android",
+      "destination": "/lessons-android",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/lessons",
+      "destination": "/lessons",
+      "permanent": false
+    },
+    {
+      "source": "/practice-phone/account",
+      "destination": "/account",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/lessons-android",
+      "destination": "/android.html"
+    },
+    {
+      "source": "/lessons",
+      "destination": "/lessons.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/account.html"
+    },
     {
       "source": "/practice-phone/:asset*",
       "destination": "/:asset*"
@@ -56,5 +128,6 @@
         }
       ]
     }
-  ]
+  ],
+  "trailingSlash": false
 }
