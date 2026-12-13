@@ -1,0 +1,14 @@
+/* Accessible standalone legal pages, shared by web and installed SAGE. */
+body {margin:0;background:#f7faf5;color:#23362b;font-family:system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.65}
+.legal-main {max-width:800px;margin:auto;padding:clamp(18px,5vw,48px);overflow-wrap:anywhere}
+.legal-main h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.2;color:#254b35}
+.legal-main h2{font-size:1.3rem;line-height:1.35;color:#254b35;margin-top:2rem}
+.legal-main p,.legal-main li{max-width:75ch}
+.legal-main a{color:#245b3b;text-decoration:underline;text-underline-offset:.15em}
+.legal-main nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+.legal-main nav a{display:inline-flex;align-items:center;min-height:44px}
+.legal-main a:focus-visible{outline:3px solid #2863a8;outline-offset:3px}
+.legal-main .legal-draft{background:#fff5d9;border:1px solid #ad8b3d;border-radius:12px;padding:12px 16px}
+.legal-main .legal-draft p{margin:.35rem 0}
+.legal-main footer{margin-top:2rem;border-top:1px solid #c6d4c8;padding-top:1rem}
+html.pp-large-text .legal-main{font-size:1.25rem}
