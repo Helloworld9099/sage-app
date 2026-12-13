@@ -30,13 +30,23 @@ try {
   // source shared with the standalone simulator.
   for (const asset of ['site-polish.css', 'share-card.png']) await cp(join(root, 'web', asset), join(simulator, asset));
   const origin = 'https://sage-learning-web.vercel.app';
+  // These paths are for the web build only. Native source retains file-based routes.
+  const routes = new Map([['index','/'], ['android','/lessons-android'], ['lessons','/lessons'], ['account','/account']]);
+  for (const file of await readdir(simulator)) {
+    if (!/\.(html|js)$/.test(file)) continue;
+    const entry = join(simulator, file);
+    const before = await readFile(entry, 'utf8');
+    let after = before.replace(/\.\/(index|android|lessons|account)\.html\b/g, (_, name) => routes.get(name));
+    if (file === 'sage-app.js') after = after.replace('/lessons\\.html|practice=/', '/(?:^|\\/)lessons(?:#|$)|practice=/');
+    if (after !== before) await writeFile(entry, after);
+  }
   const description = 'Build confidence with a pretend iPhone or Android. Practice real phone skills without changing anything on your own phone.';
   for (const file of ['index.html', 'android.html', 'lessons.html', 'account.html']) {
     const entry = join(simulator, file);
     const page = await readFile(entry, 'utf8');
     let extra = '<link rel="stylesheet" href="./site-polish.css?v=1">';
-    if (file === 'index.html' || file === 'android.html') {
-      const canonical = origin + (file === 'android.html' ? '/android.html' : '/');
+    {
+      const canonical = origin + routes.get(file.slice(0, -5));
       const image = origin + '/share-card.png';
       extra += [
         '<link rel="canonical" href="' + canonical + '">',
