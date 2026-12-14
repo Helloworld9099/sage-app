@@ -171,3 +171,23 @@ test('account deletion requires confirmation and server success; it preserves lo
    assert.deepEqual(p.errors,[]);
  }finally{await p.close();}
 });
+
+test('navigation keeps the new content opaque and removes the old launch cover', {skip}, async () => {
+  const p = await browser.newPage({width:390,height:844});
+  try {
+    await p.goto(origin + '/');
+    await p.eval('document.querySelector(".sg-nav-item[data-nav=help]").click()');
+    await p.eval('new Promise((resolve,reject)=>{let n=0;function check(){const view=document.querySelector(".sg-view-help");if(view){resolve();return;}if(++n>120){reject(Error("Help did not open"));return;}requestAnimationFrame(check);}check();})');
+    assert.equal(await p.eval('getComputedStyle(document.querySelector(".sg-view-help")).opacity'),'1');
+    assert.equal(await p.eval('getComputedStyle(document.querySelector(".sg-view-help")).animationName'),'none');
+    assert.deepEqual(await p.eval('(()=>{let calls=0;SageMotion.launch(document.querySelector(".sg-view"),"#fff",()=>calls++);return {calls,covers:document.querySelectorAll(".sg-fx-launch,.sg-launch-veil").length};})()'),{calls:1,covers:0});
+    await p.goto(origin + '/lessons#lesson-12');
+    assert.equal(await p.eval('document.querySelectorAll(".sg-launch-veil").length'),0);
+    for(const selector of ['.sg-coach-line','.sg-scene-box','.sg-dock']){
+      assert.equal(await p.eval('getComputedStyle(document.querySelector('+JSON.stringify(selector)+')).opacity'),'1');
+    }
+    await p.goto(origin + '/privacy');
+    assert.ok(await p.eval('Array.from(document.styleSheets).some(s=>s.href?.includes("site-polish.css?v=2"))'));
+    assert.deepEqual(p.errors,[]);
+  }finally{await p.close();}
+});
