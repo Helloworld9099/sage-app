@@ -23,9 +23,9 @@
 
   // Full-simulator activities on the iPhone page that predate the library.
   const IPHONE_INTROS = [
-    {key: 'intro-photo', mode: 'photo', title: 'Send a photo', app: 'Messages', icon: 'photo', tag: 'Guided practice',
+    {key: 'intro-photo', mode: 'photo', title: 'Send a photo', app: 'Messages', icon: 'sendPhoto', tag: 'Guided practice',
       goal: 'Follow the steps to attach and send a picture in Messages.', keywords: 'send share photo picture image attach messages text'},
-    {key: 'intro-photoSolo', mode: 'photoSolo', title: 'Send a photo on your own', app: 'Messages', icon: 'chat', tag: 'On your own',
+    {key: 'intro-photoSolo', mode: 'photoSolo', title: 'Send a photo on your own', app: 'Messages', icon: 'photoCheck', tag: 'On your own',
       goal: 'Send the lake photo to Luis. A hint appears if you get stuck.', keywords: 'send share photo picture image messages independent'},
     {key: 'intro-flashlight', mode: 'flashlight', title: 'Use the flashlight', app: 'Control Center', icon: 'flashlight', tag: 'Guided practice',
       goal: 'Open Control Center and turn the flashlight on and off.', keywords: 'flashlight torch light control center dark'}
@@ -40,6 +40,11 @@
     'Play Store': 'arrow'
   };
   const appIcon = app => APP_ICONS[app] || (String(app).includes('Safari') ? 'pin' : 'sparkle');
+
+  // Stable objective icons shared by equivalent iPhone and Android lessons.
+  const OBJECTIVE_ICONS = ["","home","lock","search","switchApps","settingsBack","pages","appGrid","folderPlus","widget","moveIcon","sun","textSize","bold","motion","resize","magnifier","hand","screenReader","captions","bellVolume","contactAdd","missedCall","callEnd","speaker","micOff","keypad","voicemail","contactStar","callBlock","videoOff","chatSend","mic","chatReply","pushpin","bellOff","chatSearch","mailSend","mailReply","paperclip","mailDraft","camera","selfie","video","cameraTimer","crop","straighten","album","photoSearch","photoRestore","screenshot","timer","alarm","alarmOff","globeClock","stopwatch","calendarAdd","calendarEdit","reminder","checklist","voiceReminder","pinSearch","travel","route","pinStar","link","browserBack","tabs","reader","qr","bookmark","packageCheck","familyMoney","bank","codeLock","shieldClose","photoLock","locationLock","micShield","chatFlag","cardCancel","download","rename","moveFolder","scan","noteChecklist","noteSearch","fileShare","pdfPrint","clipboardPin","undo","wifi","plane","bluetooth","headphones","bellCheck","moon","appBellOff","storage","battery","outing","contactShare","mailSearch","notePin","noteCopy"];
+  const ANDROID_EXTRA_ICONS = { 'send-photo':'sendPhoto', flashlight:'flashlight', install:'downloadApp', 'stop-directions':'stopRoute' };
+  const lessonIcon = (id, app) => OBJECTIVE_ICONS[id] || appIcon(app);
 
   /* ---------- Search ---------- */
   const STOP = new Set(('a an and are am as at be been but by can cannot cant could do does doesnt dont for from get got had has have how i im is isnt it its ive just keep keeps me my mine need needs not of off on or our please should so some someone something that the their them there these this to too up very want was way we what whats when where which who why will with wont would you your phone phones iphone android help really still again'.split(' ')));
@@ -187,7 +192,7 @@
       const topic = Math.floor((l.id - 1) / 10);
       lessons.push({
         key: 'i' + l.id, id: l.id, kind: 'drill', topic, title: l.title, app: l.app, goal: l.goal, steps: l.steps.length,
-        takeaway: l.takeaway || '', realPractice: l.realPractice || '', keywords: '', icon: appIcon(l.app),
+        takeaway: l.takeaway || '', realPractice: l.realPractice || '', keywords: '', icon: lessonIcon(l.id, l.app),
         topicTitle: TOPICS[topic].title, order: topic * 1000 + l.id,
         body: l.steps.map(s => [s.screen, s.prompt].join(' ')).join(' ') + ' ' + (l.takeaway || '')
       });
@@ -196,7 +201,7 @@
       if (!Number.isInteger(r.id) || !TOPICS[r.folder]) continue;
       lessons.push({
         key: 'i' + r.id, id: r.id, kind: 'sim', slug: r.slug, topic: r.folder, title: r.title, app: r.app, goal: r.guided?.goal || '',
-        steps: 2, takeaway: r.takeaway || '', realPractice: r.realPractice || '', keywords: r.keywords || '', icon: appIcon(r.app),
+        steps: 2, takeaway: r.takeaway || '', realPractice: r.realPractice || '', keywords: r.keywords || '', icon: lessonIcon(r.id, r.app),
         topicTitle: TOPICS[r.folder].title, order: r.folder * 1000 + r.id, body: [r.guided?.steps, r.solo?.goal].join(' ')
       });
     }
@@ -209,7 +214,7 @@
       const unit = ANDROID_UNITS.find(u => u.ids.includes(l.id));
       return {
         key: 'a' + l.id, id: l.id, kind: 'android', topic: unit ? unit.n : 0, title: l.title, app: l.app, goal: l.guided,
-        steps: 2, takeaway: '', realPractice: l.real || '', keywords: '', icon: appIcon(l.app), instruction: l.instruction,
+        steps: 2, takeaway: '', realPractice: l.real || '', keywords: '', icon: ANDROID_EXTRA_ICONS[l.id] || lessonIcon(l.iphoneId, l.app), instruction: l.instruction,
         topicTitle: unit ? unit.title : '', order: (unit ? unit.n : 9) * 1000 + (unit ? unit.ids.indexOf(l.id) : i),
         body: [l.instruction, l.solo, l.real].join(' ')
       };

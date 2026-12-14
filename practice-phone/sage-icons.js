@@ -53,6 +53,273 @@
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
     chevDown: '<path d="m6 9 6 6 6-6"/>'
   };
+  /* Original objective pictograms; same line style as the existing SAGE icons. */
+  Object.assign(paths, {
+  "switchApps": "<rect x=\"2.5\" y=\"4\" width=\"11\" height=\"14\" rx=\"2\"/><rect x=\"10.5\" y=\"7\" width=\"11\" height=\"14\" rx=\"2\"/>",
+  "pages": "<rect x=\"3\" y=\"3.5\" width=\"18\" height=\"13\" rx=\"2\"/><circle cx=\"7\" cy=\"20\" r=\"1\"/><circle cx=\"12\" cy=\"20\" r=\"1\"/><circle cx=\"17\" cy=\"20\" r=\"1\"/>",
+  "appGrid": "<rect x=\"3.5\" y=\"3.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"3.5\" y=\"14\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"14\" y=\"3.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/>",
+  "widget": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 11h18M11 11v9M7 7h10\"/>",
+  "moveIcon": "<rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M12 2v4m-2-2 2-2 2 2M12 22v-4m-2 2 2 2 2-2M2 12h4m-2-2-2 2 2 2m18-2h-4m2-2 2 2-2 2\"/>",
+  "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5\"/>",
+  "bold": "<path stroke-width=\"2.8\" d=\"M7 4h6a4 4 0 0 1 0 8H7V4zm0 8h7a4 4 0 0 1 0 8H7z\"/>",
+  "motion": "<path d=\"M3 6h10M3 12h5M3 18h10m4-10 6 4-6 4zM20 3 4 21\"/>",
+  "resize": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M8 16l8-8m-4 0h4v4\"/>",
+  "magnifier": "<circle cx=\"9.5\" cy=\"9.5\" r=\"6.5\"/><path d=\"m14.5 14.5 6 6M6.5 9.5h6m-3-3v6\"/>",
+  "screenReader": "<rect x=\"3\" y=\"5\" width=\"12\" height=\"14\" rx=\"2\"/><path d=\"M6 9h6M6 12h4M6 15h6m4-6a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12\"/>",
+  "captions": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M10 10a2.5 2.5 0 1 0 0 4m7-4a2.5 2.5 0 1 0 0 4\"/>",
+  "bell": "<path d=\"M5 16h14l-2-3V9a5 5 0 0 0-10 0v4zM10 20h4\"/>",
+  "bellVolume": "<path d=\"M3 16h12l-2-3V9a4 4 0 0 0-8 0v4zM7 20h4m6-13a5 5 0 0 1 0 7m3-9a8 8 0 0 1 0 11\"/>",
+  "plus": "<path d=\"M12 5v14M5 12h14\"/>",
+  "send": "<path d=\"M3 3l18 9-18 9 4-9zM7 12h14\"/>",
+  "reply": "<path d=\"m9 5-6 6 6 6v-4h6a5 5 0 0 1 5 5v-3a6 6 0 0 0-6-6H9z\"/>",
+  "missedCall": "<path d=\"M3 17c2.5-3 6-4 9-4s6.5 1 9 4l-2 3-5-2v-2h-4v2l-5 2zM6 4l7 7m-7 0h7V4\"/>",
+  "callEnd": "<path d=\"M3 12a13 13 0 0 1 18 0l-2 5-5-2v-3h-4v3l-5 2z\"/>",
+  "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5.5 10v2a6.5 6.5 0 0 0 13 0v-2M12 18.5V22m-3 0h6\"/>",
+  "micOff": "<path d=\"M9 8V6a3 3 0 0 1 6 0v6M5.5 10v2a6.5 6.5 0 0 0 11 4.5M12 18.5V22m-3 0h6M3 3l18 18\"/>",
+  "keypad": "<circle cx=\"6\" cy=\"4\" r=\"1.1\"/><circle cx=\"12\" cy=\"4\" r=\"1.1\"/><circle cx=\"18\" cy=\"4\" r=\"1.1\"/><circle cx=\"6\" cy=\"9.3\" r=\"1.1\"/><circle cx=\"12\" cy=\"9.3\" r=\"1.1\"/><circle cx=\"18\" cy=\"9.3\" r=\"1.1\"/><circle cx=\"6\" cy=\"14.6\" r=\"1.1\"/><circle cx=\"12\" cy=\"14.6\" r=\"1.1\"/><circle cx=\"18\" cy=\"14.6\" r=\"1.1\"/><circle cx=\"6\" cy=\"19.9\" r=\"1.1\"/><circle cx=\"12\" cy=\"19.9\" r=\"1.1\"/><circle cx=\"18\" cy=\"19.9\" r=\"1.1\"/>",
+  "voicemail": "<circle cx=\"6.5\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"12\" r=\"4\"/><path d=\"M6.5 16h11\"/>",
+  "video": "<rect x=\"3\" y=\"5\" width=\"12\" height=\"14\" rx=\"2\"/><path d=\"m15 10 6-4v12l-6-4z\"/>",
+  "videoOff": "<path d=\"M3 7v10a2 2 0 0 0 2 2h8m2-7V7a2 2 0 0 0-2-2H8m7 5 6-4v12l-3-2M3 3l18 18\"/>",
+  "pushpin": "<path d=\"M9 3h6l-1 6 4 4H6l4-4zM12 13v8\"/>",
+  "bellOff": "<path d=\"M4 16h11m2-3V9a5 5 0 0 0-7-4m-3 5v3l-2 3M10 20h4M3 3l18 18\"/>",
+  "paperclip": "<path d=\"m9 13 6-6a3 3 0 0 1 4 4l-9 9a5 5 0 0 1-7-7l9-9a6 6 0 0 1 8.5 0\"/>",
+  "pencil": "<path d=\"m4 16 11-11 4 4L8 20H4zM13 7l4 4M4 16l4 4\"/>",
+  "selfie": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"3\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/><path d=\"M8 16c0-4 8-4 8 0M10 19h4\"/>",
+  "crop": "<path d=\"M6 3v15h15M3 6h15v15M18 6l3-3\"/>",
+  "straighten": "<path d=\"M3 17 21 13v5H3zM6 15.5v-2m4 1v-2m4 1v-2m4 1v-2M12 3v5m-2-2 2 2 2-2\"/>",
+  "album": "<rect x=\"6\" y=\"3\" width=\"15\" height=\"14\" rx=\"2\"/><path d=\"M3 7v13h15m-10-6 4-4 3 3 2-2 3 3\"/><circle cx=\"17\" cy=\"7.5\" r=\"1\"/>",
+  "screenshot": "<path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5\"/><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+  "timer": "<path d=\"M8 3h8M12 3v3\"/><circle cx=\"12\" cy=\"14\" r=\"7.5\"/><path d=\"M12 9v5l3 2\"/>",
+  "alarm": "<circle cx=\"12\" cy=\"13\" r=\"7\"/><path d=\"M12 8v5l3 2M3 5l4-3m10 0 4 3M7 19l-2 3m12-3 2 3\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/><path d=\"M3 12h18\"/>",
+  "stopwatch": "<circle cx=\"12\" cy=\"14\" r=\"8\"/><path d=\"M9 2h6M12 2v4m6 1 2-2M12 14l4-4\"/>",
+  "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h1M7 17h2m3 0h2\"/>",
+  "reminder": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M8 3h8v4H8zM8 12l1 1 2-2m2 1h3M8 17h8\"/>",
+  "checklist": "<path d=\"m3 6 2 2 3-4m-5 9 2 2 3-4m-5 9 2 2 3-4M11 6h10m-10 7h10m-10 7h10\"/>",
+  "travel": "<path d=\"M3 15v-4l2-5h9l3 5v4zM3 12h14M6 15v3m8-3v3\"/><circle cx=\"20\" cy=\"8\" r=\"2\"/><path d=\"M20 10v7m-2-4h4m-2 4-2 4m2-4 2 4\"/>",
+  "route": "<circle cx=\"5\" cy=\"19\" r=\"2\"/><path d=\"M5 17v-6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5m-3-3 3 3 3-3\"/><circle cx=\"17\" cy=\"5\" r=\"2\"/>",
+  "link": "<path d=\"m10 8 3-3a4 4 0 0 1 6 6l-3 3M14 16l-3 3a4 4 0 0 1-6-6l3-3m1 5 6-6\"/>",
+  "tabs": "<rect x=\"3\" y=\"3\" width=\"13\" height=\"13\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/>",
+  "reader": "<path d=\"M5 3h14v18H5zM8 7h8m-8 4h8m-8 4h8m-8 3h5\"/>",
+  "qr": "<path d=\"M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM19 19h2v2h-2zM15 20h2m3-5v2M11 11h2\"/>",
+  "bookmark": "<path d=\"M6 3h12v18l-6-4-6 4z\"/>",
+  "package": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4\"/>",
+  "money": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M6 12h.1m11.9 0h.1\"/>",
+  "bank": "<path d=\"m3 8 9-5 9 5zM5 10v7m5-7v7m4-7v7m5-7v7M3 18h18v3H3z\"/>",
+  "code": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m8 10-2 2 2 2m8-4 2 2-2 2m-3-5-2 6\"/>",
+  "card": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M3 9h18M6 15h5\"/>",
+  "download": "<path d=\"M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5\"/>",
+  "rename": "<path d=\"M4 4h16M4 20h16M12 4v16M8 8h8m-8 8h8\"/>",
+  "scan": "<path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M2 12h20M8 7h8v10H8z\"/>",
+  "share": "<circle cx=\"5\" cy=\"12\" r=\"2.5\"/><circle cx=\"19\" cy=\"5\" r=\"2.5\"/><circle cx=\"19\" cy=\"19\" r=\"2.5\"/><path d=\"m7.5 11 9-5m-9 7 9 5\"/>",
+  "printer": "<rect x=\"6\" y=\"3\" width=\"12\" height=\"5\" rx=\"2\"/><rect x=\"3\" y=\"8\" width=\"18\" height=\"10\" rx=\"2\"/><path d=\"M6 14h12v7H6zM17 11h1\"/>",
+  "clipboard": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"3\" width=\"6\" height=\"4\" rx=\"1\"/><path d=\"M9 11h6m-6 4h6\"/>",
+  "undo": "<path d=\"m9 4-6 6 6 6v-4h5a5 5 0 0 1 0 10h-2\"/>",
+  "plane": "<path d=\"M12 2l2 8 7 5v2l-7-2v4l3 2v1l-5-1-5 1v-1l3-2v-4l-7 2v-2l7-5z\"/>",
+  "bluetooth": "<path d=\"M12 3v18l6-5-12-8m6-5 6 5L6 16\"/>",
+  "headphones": "<path d=\"M4 14v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3\" y=\"12\" width=\"5\" height=\"8\" rx=\"2\"/><rect x=\"16\" y=\"12\" width=\"5\" height=\"8\" rx=\"2\"/>",
+  "moon": "<path d=\"M20.5 15.5A8.8 8.8 0 0 1 8.5 3.5a9 9 0 1 0 12 12z\"/>",
+  "storage": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M6 15h4m3 0h5\"/>",
+  "battery": "<rect x=\"2.5\" y=\"7\" width=\"17\" height=\"10\" rx=\"2\"/><path d=\"M20 10h2v4h-2m-9-5-3 4h4l-2 3\"/>",
+  "copy": "<rect x=\"3\" y=\"3\" width=\"12\" height=\"14\" rx=\"2\"/><rect x=\"9\" y=\"8\" width=\"12\" height=\"13\" rx=\"2\"/>"
+});
+  const objectivePairs = {
+  "settingsBack": [
+    "settings",
+    "back"
+  ],
+  "folderPlus": [
+    "folder",
+    "plus"
+  ],
+  "contactAdd": [
+    "person",
+    "plus"
+  ],
+  "contactStar": [
+    "person",
+    "star"
+  ],
+  "callBlock": [
+    "call",
+    "lock"
+  ],
+  "chatSend": [
+    "chat",
+    "send"
+  ],
+  "chatReply": [
+    "chat",
+    "reply"
+  ],
+  "chatSearch": [
+    "chat",
+    "search"
+  ],
+  "mailSend": [
+    "mail",
+    "send"
+  ],
+  "mailReply": [
+    "mail",
+    "reply"
+  ],
+  "mailDraft": [
+    "mail",
+    "pencil"
+  ],
+  "cameraTimer": [
+    "camera",
+    "timer"
+  ],
+  "photoSearch": [
+    "photo",
+    "search"
+  ],
+  "photoRestore": [
+    "photo",
+    "again"
+  ],
+  "alarmOff": [
+    "alarm",
+    "close"
+  ],
+  "globeClock": [
+    "globe",
+    "clock"
+  ],
+  "calendarAdd": [
+    "calendar",
+    "plus"
+  ],
+  "calendarEdit": [
+    "calendar",
+    "pencil"
+  ],
+  "voiceReminder": [
+    "reminder",
+    "mic"
+  ],
+  "pinSearch": [
+    "pin",
+    "search"
+  ],
+  "pinStar": [
+    "pin",
+    "star"
+  ],
+  "browserBack": [
+    "compass",
+    "back"
+  ],
+  "packageCheck": [
+    "package",
+    "check"
+  ],
+  "familyMoney": [
+    "person",
+    "money"
+  ],
+  "codeLock": [
+    "code",
+    "lock"
+  ],
+  "shieldClose": [
+    "shield",
+    "close"
+  ],
+  "photoLock": [
+    "photo",
+    "lock"
+  ],
+  "locationLock": [
+    "pin",
+    "lock"
+  ],
+  "micShield": [
+    "mic",
+    "shield"
+  ],
+  "chatFlag": [
+    "chat",
+    "flag"
+  ],
+  "cardCancel": [
+    "card",
+    "close"
+  ],
+  "moveFolder": [
+    "folder",
+    "arrow"
+  ],
+  "noteChecklist": [
+    "doc",
+    "checklist"
+  ],
+  "noteSearch": [
+    "doc",
+    "search"
+  ],
+  "fileShare": [
+    "doc",
+    "share"
+  ],
+  "pdfPrint": [
+    "doc",
+    "printer"
+  ],
+  "clipboardPin": [
+    "clipboard",
+    "pin"
+  ],
+  "bellCheck": [
+    "bell",
+    "check"
+  ],
+  "appBellOff": [
+    "appGrid",
+    "bellOff"
+  ],
+  "outing": [
+    "calendar",
+    "route"
+  ],
+  "contactShare": [
+    "person",
+    "share"
+  ],
+  "mailSearch": [
+    "mail",
+    "search"
+  ],
+  "notePin": [
+    "doc",
+    "pushpin"
+  ],
+  "noteCopy": [
+    "doc",
+    "copy"
+  ],
+  "sendPhoto": [
+    "photo",
+    "send"
+  ],
+  "downloadApp": [
+    "appGrid",
+    "download"
+  ],
+  "stopRoute": [
+    "route",
+    "close"
+  ],
+  "photoCheck": [
+    "photo",
+    "check"
+  ]
+};
+  for (const [name,[primary,secondary]] of Object.entries(objectivePairs)) {
+    paths[name] = '<g transform="translate(0 0) scale(.69)">' + paths[primary] + '</g><g transform="translate(12.5 12.5) scale(.47)">' + paths[secondary] + '</g>';
+  }
   const icon = name => line(paths[name] || paths.sparkle);
 
   /* The SAGE character now lives in sage-mascot.js; sprout() keeps the old
