@@ -32,19 +32,8 @@ const main = $('skillsLesson'), live = $('skillsLive');
 const barFill = $('playerBarFill'), count = $('playerCount'), exit = $('mastCatalog');
 let active = null, step = 0, isFinished = false, misses = 0, hintLevel = 0, solved = false, idleTimer = 0, renderToken = 0;
 
-/* Arriving from the path: the colour that grew from the lesson node fades away. */
-(() => {
-  try {
-    const l = JSON.parse(sessionStorage.getItem('sage-ui-v1:launch') || 'null');
-    sessionStorage.removeItem('sage-ui-v1:launch');
-    if (!l || Date.now() - l.at > 4000 || reduced() || !/^#[0-9a-f]{3,8}$/i.test(String(l.color))) return;
-    const veil = document.createElement('div');
-    veil.className = 'sg-launch-veil';
-    veil.style.background = l.color;
-    document.body.append(veil);
-    veil.animate([{opacity: 1}, {opacity: 0}], {duration: 420, delay: 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards'}).finished.then(() => veil.remove(), () => veil.remove());
-  } catch { /* optional */ }
-})();
+/* Clear launch markers left by older versions without covering the new lesson. */
+try { sessionStorage.removeItem('sage-ui-v1:launch'); } catch { /* optional */ }
 
 /* ---------- Leaving the player ---------- */
 function exitUrl(l) {

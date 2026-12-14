@@ -299,7 +299,7 @@
     const html = route.view === 'lessons' ? listView(snap) : route.view === 'help' ? helpView(snap, route) : route.view === 'explore' ? exploreView(snap) :
       route.view === 'progress' ? more.progressView(snap) : route.view === 'settings' ? more.settingsView(snap) : route.view === 'guide' ? more.guideView(snap, route.id) : path.learnView(snap, {fresh: fresh.length > 0});
     const changed = lastView !== route.view;
-    view.innerHTML = '<div class="sg-view sg-view-' + route.view + '"' + (changed ? '' : ' style="animation:none"') + '>' + html + '</div>';
+    view.innerHTML = '<div class="sg-view sg-view-' + route.view + '">' + html + '</div>';
     view.dataset.view = route.view;
     lastView = route.view;
     if (route.view === 'guide') more.mountGuide(view, snap, route.id);
@@ -386,16 +386,8 @@
     }
     const node = event.target.closest('[data-node]');
     if (node && root.contains(node)) { openPop(node); return; }
-    // Opening a lesson page: the tapped control grows into the lesson.
-    const go = event.target.closest('a[data-sg-lesson][href]');
-    if (go && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && FX && !reduced() && /lessons\.html|practice=/.test(go.getAttribute('href'))) {
-      event.preventDefault();
-      const unit = go.closest('[style*="--u:"]') || go;
-      const color = getComputedStyle(unit).getPropertyValue('--u').trim() || '#43A830';
-      try { sessionStorage.setItem(UI + 'launch', JSON.stringify({color, at: Date.now()})); } catch { /* optional */ }
-      FX.launch(go, color, () => { location.href = go.href; });
-      return;
-    }
+    // Lesson anchors use normal navigation. The capture listener above preserves
+    // progress, return focus and scroll; no opaque overlay or navigation delay.
     if (!event.target.closest('.sg-pop')) closePop(false);
     const el = event.target.closest('[data-sg-action]');
     if (!el) return;

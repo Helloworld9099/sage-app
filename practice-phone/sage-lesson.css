@@ -25,7 +25,6 @@
 .sg-player-count { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sg-player-main { min-height: 0; outline: none; overflow-x: clip; }
 .sg-player-loading { padding: 2rem; color: var(--sg-ink-soft); }
-.sg-launch-veil { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 
 /* ---------- Stage ---------- */
 .sg-stage {
@@ -35,13 +34,13 @@
   padding: .2rem max(1rem, var(--sg-safe-right)) calc(.75rem + var(--sg-safe-bottom)) var(--pad);
   max-width: 40rem; margin: 0 auto;
 }
-.sg-stage.is-opening .sg-coach-line { animation: sg-rise 420ms var(--sg-ease) both; }
-.sg-stage.is-opening .sg-scene-box { animation: sg-scene-in 560ms var(--sg-ease) 80ms both; }
-.sg-stage.is-opening .sg-dock { animation: sg-fade 360ms ease 160ms both; }
-.sg-stage.is-entering .sg-coach-text, .sg-stage.is-entering .sg-scene-box { animation: sg-slide-in 380ms var(--sg-ease) both; }
-.sg-stage.is-entering .sg-scene-box { animation-delay: 70ms; }
-@keyframes sg-slide-in { from { transform: translateX(34px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sg-scene-in { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+/* The lesson is readable and usable from its first frame. */
+.sg-stage.is-opening .sg-coach-line, .sg-stage.is-opening .sg-dock { animation: sg-stage-settle 180ms var(--sg-ease) both; }
+.sg-stage.is-opening .sg-scene-box { animation: sg-scene-in 220ms var(--sg-ease) both; }
+.sg-stage.is-entering .sg-coach-text, .sg-stage.is-entering .sg-scene-box { animation: sg-slide-in 180ms var(--sg-ease) both; }
+@keyframes sg-stage-settle { from { transform: translateY(4px); } to { transform: none; } }
+@keyframes sg-slide-in { from { transform: translateX(8px); } to { transform: none; } }
+@keyframes sg-scene-in { from { transform: scale(.99); } to { transform: none; } }
 
 /* Coaching: Sage and one instruction. */
 .sg-coach-line { grid-area: coach; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; }
@@ -231,7 +230,7 @@ body.is-guide .sg-player { height: auto; min-height: 100dvh; }
 .sg-one-card { display: grid; gap: .9rem; justify-items: center; padding: .5rem 0 .25rem; }
 .sg-one-card.is-from-right { animation: sg-slide-in 360ms var(--sg-ease) both; }
 .sg-one-card.is-from-left { animation: sg-slide-back 360ms var(--sg-ease) both; }
-@keyframes sg-slide-back { from { transform: translateX(-34px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sg-slide-back { from { transform: translateX(-8px); } to { transform: none; } }
 .sg-one-step .sg-step-art, .sg-one-step .sg-step-art .sk-tile { width: 5rem; height: 5rem; border-radius: 22px; }
 .sg-one-step .sg-step-art .sg-icon { width: 2.6rem; height: 2.6rem; }
 .sg-one-count { color: var(--sg-ink-soft); font: 400 .9em var(--sg-font-display); letter-spacing: .05em; }

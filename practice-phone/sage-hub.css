@@ -8,13 +8,10 @@ main:has(> .sg-hub:not([hidden])) { display: block; max-width: none; min-height:
   max-width: 36rem; margin: 0 auto;
   padding: calc(var(--sg-safe-top) + .35rem) max(1rem, var(--sg-safe-right)) calc(var(--sg-nav-h) + var(--sg-safe-bottom) + 2rem) max(1rem, var(--sg-safe-left));
 }
-.sg-view { display: grid; gap: 1.25rem; animation: sg-view-in var(--sg-t-slow) var(--sg-ease) both; }
+.sg-view { display: grid; gap: 1.25rem; }
 .sg-view > * { min-width: 0; }
-@keyframes sg-view-in { from { opacity: 0; transform: translateY(10px); } }
-::view-transition-old(root) { animation: 160ms var(--sg-ease-in) both sg-vt-out; }
-::view-transition-new(root) { animation: 300ms var(--sg-ease) both sg-vt-in; }
-@keyframes sg-vt-out { to { opacity: 0; } }
-@keyframes sg-vt-in { from { opacity: 0; transform: translateY(8px); } }
+/* Never hide the incoming view: the shared root transition owns navigation motion. */
+.sg-hub-loading { display: grid; gap: .5rem; padding-block: 1rem; color: var(--sg-ink); }
 
 /* ---------- Bottom navigation (side rail on wide screens) ---------- */
 .sg-nav {

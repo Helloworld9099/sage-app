@@ -322,7 +322,6 @@
 .sg-fx-ring { position: absolute; width: 46px; height: 46px; border: 3px solid; border-radius: 50%; }
 .sg-fx-piece { position: absolute; display: block; will-change: transform, opacity; }
 .sg-fx-piece svg { display: block; }
-.sg-fx-launch { position: absolute; border-radius: 50%; will-change: transform; }
 .sg-fx-sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, #fff0, #ffffffa6, #fff0); pointer-events: none; }
 
 .pp-reduce-motion .sg-app *, .pp-reduce-motion .sg-app *::before, .pp-reduce-motion .sg-app *::after, .pp-reduce-motion .sg-dialog, .pp-reduce-motion .sg-fx-layer * {
@@ -335,4 +334,18 @@
   .sg-btn, .sg-card, .sg-chip, .sg-option { border: 2px solid ButtonText; }
   .sg-bar > span { background: Highlight; }
   .sg-switch-track { border: 2px solid ButtonText; }
+}
+
+/* Keep the previous document/view fully visible until its replacement is drawn.
+   A single overlay fade avoids the blank frame caused by independent fade-outs. */
+::view-transition-group(root) { animation-duration: 180ms; }
+::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: sage-navigation-in 180ms ease-out both; mix-blend-mode: normal; }
+@keyframes sage-navigation-in { from { opacity: 0; } to { opacity: 1; } }
+html.pp-reduce-motion::view-transition-group(root),
+html.pp-reduce-motion::view-transition-new(root) { animation: none !important; }
+html.pp-reduce-motion::view-transition-old(root) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root), ::view-transition-new(root) { animation: none !important; }
+  ::view-transition-old(root) { display: none; }
 }

@@ -36,3 +36,10 @@
 @supports (height: 100svh) {
   .sg-ob .ob-screen { min-block-size: 100svh; min-height: 100svh; }
 }
+
+/* Same-origin document links participate when the browser supports it.
+   Other browsers use ordinary navigation, with no scripted fade or delay. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

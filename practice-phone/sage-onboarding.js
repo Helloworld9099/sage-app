@@ -223,7 +223,7 @@
     if (device !== pageDevice) {
       try { sessionStorage.setItem('sage-ob-landing', '1'); } catch { /* optional */ }
       const go2 = () => location.assign(device === 'android' ? './android.html#learn' : './index.html?device=iphone#learn');
-      if (FX && from) FX.launch(from, '#58BE42', go2); else go2();
+      go2();
       return;
     }
     land();

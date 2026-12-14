@@ -118,23 +118,12 @@
     s.animate([{transform: 'translateX(-130%) skewX(-18deg)'}, {transform: 'translateX(420%) skewX(-18deg)'}], {duration: 760, easing: EASE.inout}).finished.then(() => s.remove(), () => s.remove());
   }
 
-  /* Opening a lesson: a circle grows from the tapped control until it fills
-     the screen, then the next page appears underneath the same colour. */
-  function launch(fromEl, color, go) {
-    if (!fromEl || reduced()) { go(); return; }
-    const c = centre(fromEl), L = layer();
-    const disc = document.createElement('span');
-    disc.className = 'sg-fx-launch';
-    const R = Math.hypot(Math.max(c.x, innerWidth - c.x), Math.max(c.y, innerHeight - c.y)) + 20;
-    disc.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + R * 2 + 'px;height:' + R * 2 + 'px;background:' + (color || '#fff');
-    L.append(disc);
-    let done = false;
-    const finish = () => { if (done) return; done = true; go(); setTimeout(() => disc.remove(), 1200); };
-    disc.animate([{transform: 'translate(-50%,-50%) scale(.02)'}, {transform: 'translate(-50%,-50%) scale(1)'}], {duration: 360, easing: EASE.in, fill: 'forwards'}).finished.then(finish, finish);
-    setTimeout(finish, 600);
-  }
+  /* Navigate immediately. A full-screen launch disc would obscure both the
+     old document and its transition snapshot, especially on a slow connection.
+     Keep the public helper for callers shared with older simulator builds. */
+  function launch(_fromEl, _color, go) { go(); }
 
-  /* Same-document view changes (hub tabs): cross-fade with a short rise. */
+  /* Same-document view changes: preserve the old snapshot until the new view is ready. */
   function viewChange(update) {
     if (reduced() || typeof document.startViewTransition !== 'function') { update(); return; }
     try {

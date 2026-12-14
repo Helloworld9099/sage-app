@@ -37,14 +37,13 @@ try {
     const entry = join(simulator, file);
     const before = await readFile(entry, 'utf8');
     let after = before.replace(/\.\/(index|android|lessons|account|privacy|terms|support|data-rights)\.html\b/g, (_, name) => routes.get(name));
-    if (file === 'sage-app.js') after = after.replace('/lessons\\.html|practice=/', '/(?:^|\\/)lessons(?:#|$)|practice=/');
     if (after !== before) await writeFile(entry, after);
   }
   const description = 'Build confidence with a pretend iPhone or Android. Practice real phone skills without changing anything on your own phone.';
   for (const file of ['index.html', 'android.html', 'lessons.html', 'account.html']) {
     const entry = join(simulator, file);
     const page = await readFile(entry, 'utf8');
-    let extra = '<link rel="stylesheet" href="./site-polish.css?v=1">';
+    let extra = '<link rel="stylesheet" href="./site-polish.css?v=2">';
     {
       const canonical = origin + routes.get(file.slice(0, -5));
       const image = origin + '/share-card.png';
@@ -70,6 +69,14 @@ try {
     }
     if (!page.includes('</head>')) throw new Error('Missing HTML head: ' + file);
     await writeFile(entry, page.replace('</head>', extra + '</head>'));
+  }
+  // Legal/support pages share the same document-transition opt-in, without
+  // inheriting the learning page's social metadata.
+  for (const name of ['privacy', 'terms', 'support', 'data-rights']) {
+    const entry = join(simulator, name + '.html');
+    const page = await readFile(entry, 'utf8');
+    if (!page.includes('</head>')) throw new Error('Missing HTML head: ' + name);
+    await writeFile(entry, page.replace('</head>', '<link rel="stylesheet" href="./site-polish.css?v=2"></head>'));
   }
   const endpoint = process.env.SAGE_SUPABASE_URL?.trim() || '';
   const key = process.env.SAGE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
