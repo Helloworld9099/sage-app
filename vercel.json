@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
-  "buildCommand": "npm run build:web",
+  "installCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR npm install --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "env -u npm_config_cache_dir -u NPM_CONFIG_CACHE_DIR node web/build.mjs",
   "outputDirectory": "dist",
   "redirects": [
     {

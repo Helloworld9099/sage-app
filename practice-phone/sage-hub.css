@@ -334,7 +334,7 @@ html:has(.sg-hub:not([hidden]) .sg-view-settings) { scrollbar-gutter: stable; }
 
 /* ---------- Device picker dialog ---------- */
 .device-choice.sg-dialog h2 { text-align: center; }
-.device-choice.sg-dialog > form > p { text-align: center; }
+.device-choice.sg-dialog .device-choice-content > p { text-align: center; }
 
 /* Short screens: tighten the header so more of the path is visible. */
 @media (max-height: 640px) and (max-width: 899px) {
@@ -343,3 +343,8 @@ html:has(.sg-hub:not([hidden]) .sg-view-settings) { scrollbar-gutter: stable; }
   .sg-trail { padding-top: 2.1rem; }
   .sg-nav-item { min-height: 3.3rem; }
 }
+
+/* Completion check preserves the distinct lesson pictogram. */
+.sg-node.is-done > .sg-icon {stroke-width:2.3}
+.sg-node .sg-node-status {position:absolute;right:-.15rem;bottom:-.15rem;width:1.55rem;height:1.55rem;display:grid;place-items:center;background:#fff;color:#7A4F00;border:2px solid var(--sg-gold-edge);border-radius:50%}
+.sg-node .sg-node-status .sg-icon {width:1rem;height:1rem;stroke-width:2.8}

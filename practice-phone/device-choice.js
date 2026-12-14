@@ -9,16 +9,16 @@
   }
   const dialog=document.getElementById('deviceChoiceDialog');
   if(!dialog)return;
-  const form=dialog.querySelector('form');
+  const buttons=[...dialog.querySelectorAll('[data-phone]')];
   let opener=null;
   // Any control can open the chooser: the Home phone chip (#deviceChoiceGear)
   // or the Settings "Change" button. The hub re-renders, so listen on document.
   function open(trigger){
     opener=trigger;
-    form.elements.phone.value=here;
+    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.phone===here));
     if(typeof dialog.showModal==='function')dialog.showModal();
     else dialog.setAttribute('open','');
-    (dialog.querySelector('input:checked')||dialog.querySelector('input'))?.focus();
+    (buttons.find(button=>button.dataset.phone===here)||buttons[0])?.focus();
   }
   document.addEventListener('click',event=>{
     const trigger=event.target.closest?.('#deviceChoiceGear,[data-device-choice-open]');
@@ -33,18 +33,16 @@
     else dialog.removeAttribute('open');
     restoreFocus();
   }
-  dialog.querySelector('[data-close-device]').addEventListener('click',close);
   dialog.addEventListener('cancel',()=>queueMicrotask(restoreFocus));
-  dialog.addEventListener('click',event=>{if(event.target===dialog){
+  dialog.addEventListener('click',event=>{const button=event.target.closest?.('[data-phone]');if(button&&dialog.contains(button)){selectPhone(button.dataset.phone);return;}if(event.target===dialog){
     const r=dialog.getBoundingClientRect();
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();
   }});
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const setting=form.elements.phone.value;
+  function selectPhone(setting){
     if(setting!=='android'&&setting!=='iphone')return;
     try{localStorage.setItem(key,setting);}catch{}
+    window.SageProfile?.saveProfile({device:setting,deviceSource:'chosen'});
     if(setting===here){close();return;}
     location.assign(setting==='android'?'./android.html':'./index.html?device=iphone');
-  });
+  }
 })();

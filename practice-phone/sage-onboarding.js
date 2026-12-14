@@ -234,8 +234,6 @@
     const screen = scene?.querySelector('.ob-screen');
     const sageEl = screen?.querySelector('[data-sage-slot] .sg-m');
     const sageFrom = rectOf(sageEl);
-    const keep = screen?.querySelector('.sg-m[data-mood="keep"]');
-    const leafFrom = rectOf(screen?.querySelector('[data-ob-share="leaf"]')) || (keep ? partRect(keep, [53, 109, 14, 15]) : null);
     const sageHtml = (sageEl?.outerHTML || '').replace(/data-mood="[a-z]+"/, 'data-mood="welcome"');
     document.documentElement.classList.remove('sg-ob-pending', 'sg-ob-open');
     hub.inert = false;
@@ -244,7 +242,6 @@
     window.SageHub?.render({});
     const here = hub.querySelector('.sg-stop.is-here');
     const sprite = here?.querySelector('.sg-path-mascot');
-    const trailhead = hub.querySelector('.sg-trailhead .sg-node');
     const heading = () => hub.querySelector('#' + (pageDevice === 'android' ? 'androidTitle' : 'lessonMenuHeading'))?.focus({preventScroll: true});
     const glide = () => {
       const n = here?.querySelector('.sg-node');
@@ -265,23 +262,12 @@
     root.animate([{opacity: 1}, {opacity: 0}], {duration: 420, easing: 'ease', fill: 'forwards'});
     root.style.pointerEvents = 'none';
     setTimeout(done, 4200);
-    if (trailhead && leafFrom) {
-      window.scrollTo(0, 0);
-      trailhead.classList.add('is-waiting');
-      const tr = rectOf(trailhead);
-      const w = tr.width * 1.1, sageTo = {left: tr.left + tr.width + 10, top: tr.top + tr.height - w * 140 / 120, width: w, height: w * 140 / 120};
-      if (sprite) sprite.style.visibility = 'hidden';
-      const leaf = fly(ART.goldLeaf(), leafFrom, tr, {duration: 820, lift: 90, shrink: .8}).then(() => { trailhead.classList.remove('is-waiting'); trailhead.classList.add('is-fresh'); FX?.burst(trailhead, 'drop'); });
-      const hop = sageFrom ? fly(sageHtml, sageFrom, sageTo, {duration: 760, lift: 40, fadeOut: false, hold: 250}) : Promise.resolve();
-      Promise.all([leaf, new Promise(r => setTimeout(r, 1100))]).then(() => {
-        glide();
-        setTimeout(() => { if (sprite) { sprite.style.visibility = ''; M.set(sprite, 'welcome', {after: 1600, then: 'idle'}); } }, 520);
-        hop.then(done);
-      });
-    } else if (sprite && sageFrom) {
+    if (sprite && sageFrom) {
       sprite.style.visibility = 'hidden';
-      fly(sageHtml, sageFrom, rectOf(sprite), {duration: 760, lift: 40, fadeOut: false}).then(() => { sprite.style.visibility = ''; M.set(sprite, 'welcome', {after: 1600, then: 'idle'}); done(); });
-    } else setTimeout(done, 420);
+      fly(sageHtml, sageFrom, rectOf(sprite), {duration: 760, lift: 40, fadeOut: false}).then(() => {
+        sprite.style.visibility = ''; M.set(sprite, 'welcome', {after: 1600, then: 'idle'}); done(); glide();
+      }, () => { done(); glide(); });
+    } else setTimeout(() => { done(); glide(); }, 420);
   }
 
   /* ---------- Start ---------- */

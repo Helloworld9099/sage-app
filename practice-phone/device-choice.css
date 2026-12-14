@@ -1,8 +1,9 @@
-/* Phone-type chooser. Opened from the phone chip on Home or from Settings;
-   general dialog and option styles come from sage-ui.css. */
-.device-choice.sg-dialog form { display: grid; }
-.device-choice .sg-options { margin-top: .25rem; }
-.device-choice .sg-option > span:last-child { display: grid; gap: .1rem; font: 800 1.05em/1.2 var(--sg-font-display); }
-.device-choice .sg-option-art { display: grid; place-items: center; flex: none; width: 2.4rem; }
-.device-choice .sg-option-art svg { width: 2.2rem; height: auto; }
-.device-choice-actions .sg-btn { min-width: 9rem; }
+/* Direct phone selection. */
+.device-choice .device-choice-content {display:grid;gap:.5rem}
+.device-choice .sg-options {margin:.4rem 0 .25rem}
+.device-choice .sg-option {color:var(--sg-ink);min-width:0;min-height:12rem;align-content:center;justify-items:center;padding:1rem .45rem;gap:.8rem;font-size:1.12em}
+.device-choice .sg-option[aria-pressed="true"] {border-color:var(--sg-sky);background:#F3FAFE;box-shadow:0 4px 0 var(--sg-sky)}
+.device-choice .sg-option-art {display:grid;place-items:center;width:min(100%,5.3rem)}
+.device-choice .sg-option-art .sg-phone-art {width:100%;height:auto}
+.device-choice .sg-option > span:last-child {display:grid;gap:.2rem;overflow-wrap:anywhere}
+@media (max-width:360px) {.device-choice .sg-option {min-height:10.5rem;font-size:1em;padding:.75rem .3rem}.device-choice .sg-option-art{width:min(100%,4.5rem)}}

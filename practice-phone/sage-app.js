@@ -131,7 +131,7 @@
   // A small state dot used in lists and search results.
   function dot(l, status, big) {
     const st = stateOf(l, status);
-    return '<span class="sg-dot' + (st === 'done' ? ' is-done' : st === 'started' ? ' is-started' : '') + '" style="' + uVars(l.topic) + '" aria-hidden="true">' + icon(st === 'done' ? 'check' : st === 'started' && !big ? 'play' : l.icon) + '</span>';
+    return '<span class="sg-dot' + (st === 'done' ? ' is-done' : st === 'started' ? ' is-started' : '') + '" style="' + uVars(l.topic) + '" aria-hidden="true">' + icon(l.icon) + '</span>';
   }
   function stateWord(l, status) {
     const st = stateOf(l, status);
@@ -397,7 +397,6 @@
     if (action === 'problem') { helpQuery = el.dataset.q; helpMore = false; const input = root.querySelector('#sgHelpInput'); if (input) input.value = helpQuery; updateHelp(true); input?.focus(); }
     if (action === 'help-clear') { helpQuery = ''; const input = root.querySelector('#sgHelpInput'); input.value = ''; updateHelp(true); input.focus(); }
     if (action === 'help-more') { helpMore = true; updateHelp(false); root.querySelectorAll('#sgHelpResults .sg-results .sg-row')[3]?.focus(); }
-    if (action === 'warmup') { closePop(false); window.SageOnboarding?.replayWarmup(); }
     if (action === 'meet-sage') window.SageOnboarding?.start({replay: true});
   });
   document.addEventListener('click', event => { if (hubVisible() && !root.contains(event.target)) closePop(false); });

@@ -13,7 +13,6 @@
     const SEQ = [0, -.6, -.95, -.6, 0, .6, .95, .6];
     // The learner's own plan (from meeting Sage) picks "next"; nothing is locked.
     const S = window.SageProfile;
-    const WARM = {textsize: 'Make text bigger', flashlight: 'Turn on the flashlight', scam: 'Spot a fake message'};
     function currentLesson(snap) {
       const {status} = snap;
       const saved = everything.find(l => l.id === [...status.saved.keys()][0]);
@@ -32,12 +31,12 @@
       const st = stateOf(l, status), isHere = l === here && st !== 'done';
       const x = SEQ[i % SEQ.length];
       const cls = 'sg-node' + (st === 'done' ? ' is-done' : st === 'started' ? ' is-started' : '') + (isHere ? ' is-current' : '');
-      const ico = st === 'done' ? 'check' : isHere ? (st === 'started' ? 'play' : 'star') : l.icon;
+      const ico = l.icon;
       const p = st === 'started' ? stepFraction(l, status) : 0;
       const tag = isHere ? '<span class="sg-tag" aria-hidden="true">' + (st === 'started' ? 'Resume' : 'Start') + '</span>' : '';
       const side = x <= 0 ? 'on-right' : 'on-left';
       return '<li class="sg-stop' + (st === 'done' ? ' is-done' : '') + (isHere ? ' is-here' : '') + '" style="--x:' + x + '" data-key="' + esc(l.key) + '">' + tag +
-        '<button type="button" class="' + cls + '" data-node="' + esc(l.key) + '" data-sg-focus="node:' + esc(l.key) + '" aria-expanded="false" aria-haspopup="dialog" aria-label="' + esc(lessonLabel(l, status, isHere && st === 'new' ? 'Up next' : '')) + '"' + (p ? ' style="--p:' + p.toFixed(2) + '"' : '') + '>' + icon(ico) + '</button>' +
+        '<button type="button" class="' + cls + '" data-node="' + esc(l.key) + '" data-sg-focus="node:' + esc(l.key) + '" aria-expanded="false" aria-haspopup="dialog" aria-label="' + esc(lessonLabel(l, status, isHere && st === 'new' ? 'Up next' : '')) + '"' + (p ? ' style="--p:' + p.toFixed(2) + '"' : '') + '>' + icon(ico) + (st === 'done' ? '<span class="sg-node-status" aria-hidden="true">' + icon('check') + '</span>' : '') + '</button>' +
         '<span class="sg-node-label" aria-hidden="true">' + esc(l.title) + '</span>' +
         (isHere ? '<span class="sg-path-mascot ' + side + '" aria-hidden="true">' + mascot(fresh ? 'idle' : 'welcome', 78) + '</span>' : '') + '</li>';
     }
@@ -53,28 +52,15 @@
         '<span class="sg-trail-art" aria-hidden="true">' + (A ? A.unit(styleOf(u.n).art, 152) : '') + '</span>' +
         '<ol class="sg-stops" aria-label="Lessons in ' + esc(u.title) + '">' + items.map((l, i) => stopHtml(l, i, snap.status, here, fresh)).join('') + '</ol></div></section>';
     }
-    /* The trailhead: the first practice from meeting Sage, kept as a gold stop. */
-    const warmup = () => { const w = S?.profile().warmup; return w ? {key: 'warmup', kind: 'warmup', title: WARM[w.id] || WARM.textsize} : null; };
-    const LEAF = '<svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 11 9.5 4.5 20 4c0 10.5-6.5 16-16 16z" fill="currentColor"/><path d="M5.5 18.5c3.5-4.5 7-7.5 11-10" stroke="#FFF4CC" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
-    function trailheadHtml() {
-      const w = warmup();
-      if (!w) return '';
-      return '<section class="sg-trailhead" aria-label="Your first lesson" style="--u:#D99A00;--u-edge:#8A5A00;--u-soft:#FFF1C2"><ol class="sg-stops"><li class="sg-stop is-done" style="--x:0" data-key="warmup">' +
-        '<button type="button" class="sg-node is-done sg-node-warmup" data-node="warmup" data-sg-focus="node:warmup" aria-expanded="false" aria-haspopup="dialog" aria-label="' + esc(w.title) + '. Your first lesson. Completed.">' + LEAF + '</button>' +
-        '<span class="sg-node-label" aria-hidden="true">' + esc(w.title) + '</span></li></ol></section>';
-    }
+    /* Onboarding practice stays in the learner profile, not on the unit trail. */
     function learnView(snap, {fresh = false} = {}) {
       const here = currentLesson(snap);
       const allDone = !here;
       return '<h1 id="' + headingId + '" class="sg-sr" tabindex="-1">Learn</h1>' + topbar(snap) +
-        '<div class="sg-path">' + trailheadHtml() + UNITS.map(u => unitHtml(u, snap, here, fresh)).join('') +
+        '<div class="sg-path">' + UNITS.map(u => unitHtml(u, snap, here, fresh)).join('') +
         (allDone ? '<div class="sg-path-end">' + mascot('celebrate', 96) + '<h2>Every lesson finished</h2><a class="sg-btn sg-btn-secondary" href="#progress" data-sg-focus="end:progress">See my progress</a></div>' : '') + '</div>';
     }
     function popHtml(l, status) {
-      if (l.kind === 'warmup') {
-        return '<div class="sg-pop" id="sgPop" role="dialog" aria-labelledby="sgPopTitle"><h3 id="sgPopTitle">' + esc(l.title) + '</h3><p class="sg-pop-state">Your first lesson</p>' +
-          '<button type="button" class="sg-btn sg-btn-white sg-pop-go" data-sg-action="warmup">Practice again</button></div>';
-      }
       const st = stateOf(l, status);
       const verb = st === 'started' ? 'Resume' : st === 'done' ? 'Practice again' : 'Start';
       const state = st === 'started' ? stepText(l, status) : st === 'done' ? 'Completed' : '';
@@ -180,7 +166,7 @@
       if (focusNode) node?.focus({preventScroll: true});
     }
     function openPop(node) {
-      const li = node.closest('.sg-stop'), l = li?.dataset.key === 'warmup' ? warmup() : byKey(li?.dataset.key);
+      const li = node.closest('.sg-stop'), l = byKey(li?.dataset.key);
       if (!l) return;
       const wasOpen = node.getAttribute('aria-expanded') === 'true';
       closePop(false);
