@@ -20,7 +20,9 @@
     const ask = (mood, text, extra = '', prop) => '<header class="ob-ask"><div class="ob-sage ob-sage-sm" data-sage-slot>' + sage(mood, 96, prop ? {prop} : {}) + '</div>' +
       '<div class="ob-bubble" data-in="0"><h1 id="obTitle" data-say>' + esc(text) + '</h1>' + extra + '</div></header>';
     const check = '<span class="ob-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-    const providers = where => ctx.account()?.buttons?.({where, device: device()}) || '';
+    const accountReady = () => Boolean(ctx.account()?.available() && window.SageOnboardingAccount);
+    let leaveAccount = null;
+    const cleanupAccount = () => { leaveAccount?.(); leaveAccount = null; };
 
     /* Pick one answer: acknowledge it (the choice itself animates, Sage nods), then move on. */
     function pick(el, apply, then) {
@@ -74,30 +76,25 @@
     /* ---------- Returning learners ---------- */
     const returning = {
       html: () => {
-        const acc = ctx.account()?.available();
         return '<section class="ob-screen ob-returning" aria-labelledby="obTitle">' + bar({}) +
           '<div class="ob-stage ob-hero ob-hero-sm"><div class="ob-sage ob-sage-md" data-sage-slot>' + sage('welcome', 150) + '</div><div class="ob-hill" aria-hidden="true"></div></div>' +
           '<h1 id="obTitle" class="ob-title" data-say>Welcome back!</h1>' +
-          (acc ? '<p class="ob-lede" data-say data-in="1">Sign in to bring back your lessons.</p><div class="ob-providers" data-in="2">' + providers('returning') + '</div>' +
-            '<p class="ob-status" role="status"></p><div class="ob-actions"><button type="button" class="ob-quiet" data-ob="new" data-in="3">Start as a new learner</button></div>'
-            : '<p class="ob-lede" data-say data-in="1">Your lessons stay on the phone or computer you used before.</p>' +
-            '<div class="ob-actions"><button type="button" class="sg-btn sg-btn-block" data-ob="continue" data-in="2">Continue</button></div>') + '</section>';
+          (accountReady() ? window.SageOnboardingAccount.html('signin') :
+            '<p class="ob-lede" data-say>Your lessons stay on the phone or computer you used before.</p><div class="ob-actions"><button type="button" class="sg-btn sg-btn-block" data-ob="continue">Continue</button></div>') + '</section>';
       },
-      mount: screen => { ctx.account()?.redirectResult?.('returning').then(r => r && restored(screen, report(screen, r))); },
+      mount: screen => {
+        if (!accountReady()) return;
+        leaveAccount = window.SageOnboardingAccount.mount(screen.querySelector('[data-ob-account]'), {
+          mode:'signin',
+          onContinue: () => { if (P.profile().comfort) ctx.finish(); else { quick = false; ctx.go(ctx.flow()[1], {replace: true}); } },
+          onGuest: () => { quick = false; ctx.go(ctx.flow()[1], {replace: true}); }
+        });
+      },
+      leave: cleanupAccount,
       action: (a, el) => {
-        const screen = el.closest('.ob-screen');
-        if (a === 'new') ctx.go(ctx.flow()[1], {replace: true});
         if (a === 'continue') { quick = true; if (ctx.flow().includes('device')) ctx.go('device'); else ctx.finish({from: el}); }
-        if (a === 'provider') signIn(screen, el, 'returning').then(r => r && restored(screen, r));
       }
     };
-    function restored(screen, r) {
-      if (!r.ok) return;
-      const s = sageOf(screen);
-      M.set(s, 'celebrate');
-      status(screen, r.synced ? 'Your lessons are back.' : 'You’re signed in. Your lessons will come back when you’re online.', 'ok');
-      later(() => { if (P.profile().comfort) ctx.finish({from: screen.querySelector('h1')}); else { quick = false; ctx.go(ctx.flow()[1], {replace: true}); } }, 1500);
-    }
 
     /* ---------- 2. Which phone? ---------- */
     const phoneBtn = d => '<button type="button" class="ob-phone" data-ob="pick" data-device="' + d + '" aria-pressed="' + (P.profile().deviceSource === 'chosen' && P.profile().device === d) + '" data-in="' + (d === 'iphone' ? 1 : 2) + '" data-in-kind="sprout">' +
@@ -214,71 +211,21 @@
       action: (a, el) => { if (a === 'continue') ctx.next({from: el}); }
     };
 
-    /* ---------- 7. Keep your progress safe (only when accounts are set up) ---------- */
-    function status(screen, text, kind = '') {
-      const el = screen.querySelector('.ob-status');
-      if (!el) return;
-      el.textContent = text;
-      el.className = 'ob-status' + (kind ? ' is-' + kind : '');
-    }
-    async function signIn(screen, el, where) {
-      const acc = ctx.account();
-      const btns = [...screen.querySelectorAll('[data-ob="provider"]')];
-      btns.forEach(b => { b.disabled = true; });
-      el.classList.add('is-busy');
-      status(screen, 'Opening ' + (el.dataset.provider === 'apple' ? 'Apple' : 'Google') + '…');
-      const r = await acc.signIn(el.dataset.provider, {where});
-      btns.forEach(b => { b.disabled = false; });
-      el.classList.remove('is-busy');
-      if (r.redirecting) return null;
-      return report(screen, r);
-    }
-    /* What happened, in plain words. Progress on this phone is never touched by a failure. */
-    function report(screen, r) {
-      if (!r) return r;
-      if (r.cancelled) status(screen, 'No problem. You can do this later in Settings.');
-      else if (r.offline) status(screen, 'You’re offline. Your lessons are safe on this phone — try again when you’re connected.', 'warn');
-      else if (!r.ok) status(screen, 'That didn’t work. Your progress is still safe on this phone.', 'warn');
-      return r;
-    }
-    function sealed(screen, r) {
-      if (!r?.ok) return;
-      const s = sageOf(screen);
-      if (r.synced) {
-        s.classList.remove('is-open-jar');
-        s.classList.add('is-sealed');
-        if (FX && !reduced()) later(() => FX.burst(screen.querySelector('[data-sage-slot]'), 'big'), 300);
-        status(screen, 'Saved. Your progress is safe.', 'ok');
-      } else status(screen, 'You’re signed in. We’ll save your lessons when you’re back online.');
-      screen.querySelectorAll('[data-ob="provider"], [data-ob="later"]').forEach(b => { b.hidden = true; });
-      later(() => ctx.finish({from: screen.querySelector('h1')}), r.synced ? 1700 : 2600);
-    }
+    /* ---------- 7. Optional email account ---------- */
     const backup = {
-      html: () => '<section class="ob-screen ob-backup" aria-labelledby="obTitle">' + bar({back: false}) +
-        '<div class="ob-stage ob-hero ob-hero-sm"><div class="ob-sage ob-sage-md" data-sage-slot>' + sage('keep', 160) + '</div><div class="ob-hill" aria-hidden="true"></div></div>' +
-        '<h1 id="obTitle" class="ob-title" data-say>Keep your progress safe.</h1>' +
-        '<p class="ob-lede" data-say data-in="1">Save your learning, even if you get a new phone.</p>' +
-        '<div class="ob-providers" data-in="2">' + providers('onboarding') + '</div>' +
-        '<p class="ob-status" role="status"></p>' +
-        '<p class="ob-fine" data-in="3">You’ll use your own Apple or Google account. SAGE saves only your lessons and answers. ' +
-        '<button type="button" class="ob-inline-link" data-ob="what">What’s saved?</button></p>' +
-        '<p class="ob-fine ob-what" hidden>Saved: lessons you finished or started, which phone you practise on, and your answers here. Never saved: your passwords, contacts, photos, messages or location. You can delete your backup any time in Settings.</p>' +
-        '<div class="ob-actions ob-actions-tight"><button type="button" class="ob-quiet" data-ob="later" data-in="4">Maybe later</button></div></section>',
-      mount: (screen, {shared}) => {
-        const s = sageOf(screen);
-        s.classList.add('is-open-jar');
-        if (shared.leaf && !reduced()) {
-          s.classList.add('is-receiving-leaf');
-          fly(shared.leaf.html, shared.leaf.rect, slotPart(screen, [54, 110, 12, 13]), {duration: 760, lift: 70, shrink: 1, fadeOut: false}).then(() => s.classList.remove('is-receiving-leaf'));
-        }
-        ctx.account()?.redirectResult?.('onboarding').then(r => sealed(screen, report(screen, r)));
+      html: () => '<section class="ob-screen ob-backup" aria-labelledby="obTitle">' + bar({back: true}) +
+        '<div class="ob-stage ob-hero ob-hero-sm"><div class="ob-sage ob-sage-md" data-sage-slot>' + sage('welcome', 135) + '</div></div>' +
+        '<h1 id="obTitle" class="ob-title" data-say>Create your SAGE account</h1>' +
+        (accountReady() ? window.SageOnboardingAccount.html('signup') :
+          '<p class="ob-lede">You can continue without an account.</p><div class="ob-actions"><button type="button" class="sg-btn sg-btn-block" data-ob="later">Continue</button></div>') + '</section>',
+      mount: screen => {
+        if (!accountReady()) return;
+        leaveAccount = window.SageOnboardingAccount.mount(screen.querySelector('[data-ob-account]'), {
+          mode:'signup', onContinue: () => { cleanupAccount(); ctx.finish(); }, onGuest: () => { cleanupAccount(); ctx.finish(); }
+        });
       },
-      action: (a, el) => {
-        const screen = el.closest('.ob-screen');
-        if (a === 'provider') signIn(screen, el, 'onboarding').then(r => sealed(screen, r));
-        if (a === 'later') { ctx.account()?.snooze?.('onboarding'); ctx.finish({from: el}); }
-        if (a === 'what') { const w = screen.querySelector('.ob-what'); w.hidden = !w.hidden; el.setAttribute('aria-expanded', String(!w.hidden)); }
-      }
+      leave: cleanupAccount,
+      action: a => { if (a === 'later') ctx.finish(); }
     };
 
     return {welcome, returning, device: deviceScreen, comfort, interest, intro, lesson, celebrate, backup};

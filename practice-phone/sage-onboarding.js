@@ -20,7 +20,7 @@
   const reduced = () => FX ? FX.reduced() : document.documentElement.classList.contains('pp-reduce-motion');
   const EASE = FX?.EASE || {out: 'ease-out', inout: 'ease-in-out', spring: 'ease-out'};
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
-  const account = () => window.SageAccount || null;
+  const account = () => window.SageWebAuth || null;
   const detected = P.detectDevice();
   let root = null, scene = null, current = null, trail = [], busy = false, timers = [], forceDevice = false, replaying = false;
 
@@ -30,7 +30,7 @@
     const f = ['welcome'];
     if (!skipDevice()) f.push('device');
     f.push('comfort', 'interest', 'intro', 'lesson', 'celebrate');
-    if (account()?.available() && !account().signedIn()) f.push('backup');
+    if (account()?.available() && window.SageOnboardingAccount) f.push('backup');
     return f;
   }
   const PIPS = ['device', 'comfort', 'interest', 'lesson'];
@@ -279,7 +279,7 @@
     build();
     const f = flow();
     // Coming back from a provider's sign-in page lands on the backup screen even if already signed in.
-    let at = step && (f.includes(step) || step === 'backup') ? step : step === 'returning' ? 'returning' : 'welcome';
+    let at = step && f.includes(step) ? step : step === 'returning' ? 'returning' : step === 'backup' ? 'celebrate' : 'welcome';
     if (at === 'lesson') at = 'intro';
     trail = at === 'welcome' || at === 'returning' ? [] : f.includes(at) ? f.slice(0, f.indexOf(at)) : f.slice();
     if (at === 'returning') trail = ['welcome'];

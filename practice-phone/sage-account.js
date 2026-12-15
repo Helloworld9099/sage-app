@@ -107,31 +107,23 @@
     }));
   }
 
-  const sdk = document.createElement('script');
-  sdk.src = './vendor/supabase-2.120.0.js';
-  sdk.onerror = () => status('Accounts couldn’t load. Try again later or keep practicing without an account.');
-  sdk.onload = async () => {
-    try {
-      client = window.supabase.createClient(config.url, config.key, {
-        auth: {detectSessionInUrl: false, autoRefreshToken: true, persistSession: true},
-        global: {fetch: (input, init) => fetch(input, {...init, signal: AbortSignal.timeout(15000)})}
-      });
-      wire();
-      const {data} = await client.auth.getSession();
-      status('');
-      showSession(data?.session, false);
-      client.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT' && !signedIn.hidden && !busy) {
-          q('account-identity').textContent = '';
-          status('Your session ended. You can sign in again.');
-          showEmail(false);
-        } else if (event === 'SIGNED_IN' && session && !busy && signedIn.hidden) {
-          status('You’re signed in.');
-          showSession(session, false);
-        }
-      });
-    } catch { status('Accounts couldn’t load. You can keep practicing without an account.'); }
-  };
   status('Loading accounts…');
-  document.head.append(sdk);
+  window.SageWebAuth.client().then(async connection => {
+    client = connection;
+    wire();
+    const {data} = await client.auth.getSession();
+    status('');
+    showSession(data?.session, false);
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' && !signedIn.hidden && !busy) {
+        q('account-identity').textContent = '';
+        status('Your session ended. You can sign in again.');
+        showEmail(false);
+      } else if (event === 'SIGNED_IN' && session && !busy && signedIn.hidden) {
+        status('You’re signed in.');
+        showSession(session, false);
+      }
+    });
+  }).catch(() => status('Accounts couldn’t load. You can keep practicing without an account.'));
+
 })();

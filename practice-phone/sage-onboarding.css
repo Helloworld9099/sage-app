@@ -260,3 +260,18 @@ html.sg-ob-open, .sg-ob-open body { overflow: hidden; }
   .ob-option, .ob-tile, .ob-bubble, .ob-phone { border: 2px solid ButtonText; }
   .ob-option[aria-pressed="true"], .ob-tile[aria-pressed="true"], .ob-phone[aria-pressed="true"] { outline: 3px solid Highlight; }
 }
+
+/* Email verification uses the same readable, touch-friendly onboarding layout. */
+.ob-account {display:grid;gap:.65rem;width:100%;max-width:26rem;margin:1rem auto 0}
+.ob-account [hidden] {display:none!important}
+.ob-account form,.ob-account [data-auth-signed] {display:grid;gap:.75rem;min-width:0}
+.ob-account-intro,.ob-account-address,.ob-account-success {margin:0;text-align:center;overflow-wrap:anywhere}
+.ob-account input {box-sizing:border-box;width:100%;min-height:3.2rem;font:inherit;color:var(--sg-ink);border:2px solid var(--sg-line-strong);border-radius:14px;padding:.6rem .8rem;background:#fff}
+.ob-account input:focus-visible,.ob-account a:focus-visible {outline:3px solid var(--sg-focus);outline-offset:3px}
+.ob-account [data-auth-code-input] {font-variant-numeric:tabular-nums;letter-spacing:.13em}
+.ob-account .ob-status:empty {display:none}
+.ob-account .ob-quiet {min-height:44px}
+.ob-account-links a {color:var(--sg-deep);text-decoration:underline;text-underline-offset:.15em}
+.ob-account .ob-guest {border:1px solid var(--sg-line-strong);border-radius:14px}
+.sg-ob :is(.ob-backup,.ob-returning):has(.ob-account) .ob-hero-sm {min-height:0;padding:0}
+@media(max-height:720px){.sg-ob :is(.ob-backup,.ob-returning):has(.ob-account) .ob-sage {max-width:6rem}}

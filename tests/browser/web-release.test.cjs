@@ -191,3 +191,45 @@ test('navigation keeps the new content opaque and removes the old launch cover',
     assert.deepEqual(p.errors,[]);
   }finally{await p.close();}
 });
+
+test('onboarding verifies email in place, then continues without losing learning setup', {skip}, async () => {
+  const p = await browser.newPage({width:390,height:844});
+  try {
+    await p.goto(origin + '/');
+    await p.eval('document.cookie="account-fixture=yes; Path=/"; localStorage.setItem("sage-onboarding-v1", JSON.stringify({status:"active",step:"backup"})); localStorage.setItem("sage-profile-v1",JSON.stringify({device:"iphone",deviceSource:"chosen",comfort:"apps",interest:"photos",warmup:{id:"flashlight",doneAt:1}}))');
+    await p.goto(origin + '/?device=iphone');
+    await sleep(250);
+    assert.equal(await p.eval('document.querySelector("#sgOnboarding").dataset.step'),'backup');
+    await p.eval('document.querySelector("[data-auth-email-input]").value="learner@example.test";document.querySelector("[data-auth-email]").requestSubmit()');
+    await sleep(120);
+    assert.equal(await p.eval('window.lastOtp.options.shouldCreateUser'),true);
+    assert.equal(await p.eval('document.querySelector("[data-auth-code]").hidden'),false);
+    await p.eval('document.querySelector("[data-auth-code-input]").value="000000";document.querySelector("[data-auth-code]").requestSubmit()');
+    await sleep(100);
+    assert.match(await p.eval('document.querySelector("[data-auth-status]").textContent'),/not accepted/);
+    await p.eval('document.querySelector("[data-auth-code-input]").value="123456";document.querySelector("[data-auth-code]").requestSubmit()');
+    await sleep(100);
+    assert.equal(await p.eval('document.querySelector("[data-auth-identity]").textContent'),'learner@example.test');
+    assert.equal(await p.eval('location.pathname'),'/');
+    await p.eval('document.querySelector("[data-auth-continue]").click()');
+    await sleep(900);
+    assert.equal(await p.eval('SageProfile.onboarding().status'),'done');
+    assert.equal(await p.eval('SageProfile.profile().interest'),'photos');
+    assert.equal(await p.eval('SageProfile.profile().warmup.id'),'flashlight');
+    assert.deepEqual(p.errors,[]);
+  } finally { await p.close(); }
+});
+test('onboarding guest option works even when auth never loads', {skip}, async () => {
+  const p=await browser.newPage({width:320,height:780});
+  try {
+    await p.goto(origin+'/');
+    await p.eval('document.cookie="account-fixture=yes; Path=/"; localStorage.setItem("sage-onboarding-v1", JSON.stringify({status:"active",step:"backup"}));localStorage.setItem("sage-profile-v1",JSON.stringify({device:"iphone",deviceSource:"chosen",comfort:"apps"}))');
+    await p.goto(origin+'/?device=iphone');
+    await sleep(250);
+    await p.eval('document.querySelector("[data-auth-guest]").click()');
+    await sleep(800);
+    assert.equal(await p.eval('SageProfile.onboarding().status'),'done');
+    assert.equal(await p.eval('Boolean(sessionStorage.getItem("fixture-session"))'),false);
+    assert.deepEqual(p.errors,[]);
+  }finally{await p.close();}
+});
