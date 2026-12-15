@@ -7,9 +7,9 @@
   <script src="./sage-access.js?v=1"></script>
   <link rel="stylesheet" href="./sage-ui.css?v=nav-1">
   <link rel="stylesheet" href="./sage-hub.css?v=nav-1">
-  <link rel="stylesheet" href="./sage-account.css">
-  <script src="./sage-account-config.js?v=1" defer></script><script src="./sage-web-auth.js?v=1" defer></script>
-  <script src="./sage-account.js?v=3" defer></script>
+  <link rel="stylesheet" href="./sage-account.css?v=2">
+  <script src="./sage-account-config.js?v=1" defer></script><script src="./sage-web-auth.js?v=google-1" defer></script>
+  <script src="./sage-account.js?v=4" defer></script>
 </head>
 <body>
   <main class="sg-app sg-account-page">
@@ -17,7 +17,9 @@
     <header class="sg-page-head"><h1 id="account-title" tabindex="-1">Your SAGE account</h1></header>
     <p id="account-status" role="status"></p>
     <form id="account-email-form" hidden>
-      <p>We’ll email you a one-time sign-in code. No password needed.</p>
+      <p>Sign in with Google or receive a one-time email code. No password needed.</p>
+      <button id="account-google" class="sg-btn sg-btn-secondary sg-btn-block sg-google-btn" type="button">Continue with Google</button>
+      <p class="sg-auth-divider"><span>or use email</span></p>
       <label class="sg-field" for="account-email">Email address
         <input id="account-email" type="email" autocomplete="email" maxlength="254" required>
       </label>

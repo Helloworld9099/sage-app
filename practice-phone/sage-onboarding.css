@@ -275,3 +275,9 @@ html.sg-ob-open, .sg-ob-open body { overflow: hidden; }
 .ob-account .ob-guest {border:1px solid var(--sg-line-strong);border-radius:14px}
 .sg-ob :is(.ob-backup,.ob-returning):has(.ob-account) .ob-hero-sm {min-height:0;padding:0}
 @media(max-height:720px){.sg-ob :is(.ob-backup,.ob-returning):has(.ob-account) .ob-sage {max-width:6rem}}
+
+/* Google is an alternative, not a required account step. */
+.sg-google-btn {gap:.75rem;justify-content:center;color:#202124;min-height:3.25rem;text-transform:none;letter-spacing:normal}
+.sg-google-btn svg {flex:none;display:block;width:20px;height:20px}
+.sg-auth-divider {display:flex;align-items:center;gap:.6rem;margin:0;color:var(--sg-ink-soft);text-align:center;font-size:.9em}
+.sg-auth-divider::before,.sg-auth-divider::after {content:"";flex:1;height:1px;background:var(--sg-line-strong)}

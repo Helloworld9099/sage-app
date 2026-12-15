@@ -8,3 +8,9 @@
 .sg-account-page :is(input,button,a):focus-visible { outline: 3px solid #2e7d24; outline-offset: 3px; }
 .sg-account-page #account-status:empty { margin: 0; }
 body:has(> .sg-account-page) { margin: 0; }
+
+/* Google is an alternative, not a required account step. */
+.sg-google-btn {gap:.75rem;justify-content:center;color:#202124;min-height:3.25rem;text-transform:none;letter-spacing:normal}
+.sg-google-btn svg {flex:none;display:block;width:20px;height:20px}
+.sg-auth-divider {display:flex;align-items:center;gap:.6rem;margin:0;color:var(--sg-ink-soft);text-align:center;font-size:.9em}
+.sg-auth-divider::before,.sg-auth-divider::after {content:"";flex:1;height:1px;background:var(--sg-line-strong)}

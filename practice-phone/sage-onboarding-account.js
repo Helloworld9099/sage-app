@@ -5,8 +5,10 @@
   const text = (element, value) => { element.textContent = value; };
   function html(mode = 'signup') {
     return '<div class="ob-account" data-ob-account>' +
-      '<p class="ob-account-intro">Use your email to create or sign in to a SAGE account. No password needed.</p>' +
+      '<p class="ob-account-intro">Create or sign in to your account. No password needed.</p>' +
       '<form data-auth-email>' +
+        '<button class="sg-btn sg-btn-secondary sg-btn-block sg-google-btn" data-auth-google type="button">' + auth.googleIcon + '<span>Continue with Google</span></button>' +
+        '<p class="sg-auth-divider"><span>or use email</span></p>' +
         '<label class="sg-field">Email address<input data-auth-email-input type="email" autocomplete="email" maxlength="254" required></label>' +
         '<button class="sg-btn sg-btn-block" type="submit">Send me a code</button>' +
         '<button class="ob-quiet" data-auth-mode type="button">' + (mode === 'signup' ? 'I already have an account' : 'Create an account instead') + '</button>' +
@@ -57,7 +59,7 @@
       if (phase === 'email') {
         codeInput.value = '';
         text(modeButton, mode === 'signup' ? 'I already have an account' : 'Create an account instead');
-        text(root.querySelector('.ob-account-intro'), mode === 'signup' ? 'Create an account using your email. No password needed.' : 'Sign in using your email. No password needed.');
+        text(root.querySelector('.ob-account-intro'), mode === 'signup' ? 'Create an account with Google or email. No password needed.' : 'Sign in with Google or email. No password needed.');
       }
       if (phase === 'signed') codeInput.value = '';
       if (moveFocus) (phase === 'email' ? emailInput : phase === 'code' ? codeInput : q('[data-auth-continue]')).focus();
@@ -90,6 +92,12 @@
       show('code');
       status('If this email can be used, a code will arrive shortly.');
     }
+    q('[data-auth-google]').addEventListener('click', () => run(async () => {
+      status('Opening Google…');
+      const result = await auth.google({where:'onboarding',device:document.documentElement.dataset.practiceDevice,active});
+      if (!active() || result.cancelled) return;
+      if (!result.ok) status(result.unavailable ? 'Google sign-in is not available yet. You can use email instead.' : 'Couldn’t open Google. Try again or use email.', 'warn');
+    }));
     emailForm.addEventListener('submit', event => {
       event.preventDefault();
       if (busy || !emailForm.reportValidity()) return;
@@ -116,6 +124,8 @@
     // Resume a stored session without making a network request for a new code.
     // A failed check must never prevent a learner from proceeding as a guest.
     show('email', false);
+    const notice = auth.takeNotice();
+    if (notice) { touched = true; status(notice, 'warn'); }
     auth.client().then(client => client.auth.getSession()).then(({data}) => {
       if (active() && !touched && !busy) showSession(data?.session, false);
     }).catch(() => {});

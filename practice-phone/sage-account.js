@@ -63,6 +63,12 @@
     status('If this email can be used, a code will arrive shortly.');
   }
   function wire() {
+    q('account-google').innerHTML = window.SageWebAuth.googleIcon + '<span>Continue with Google</span>';
+    q('account-google').addEventListener('click', () => run(async () => {
+      status('Opening Google…');
+      const result = await window.SageWebAuth.google({where:'account',device:new URLSearchParams(location.search).get('device')});
+      if (!result.ok && !result.cancelled) status(result.unavailable ? 'Google sign-in is not available yet. Use email instead.' : 'Couldn’t open Google. Try again or use email.');
+    }));
     emailForm.addEventListener('submit', event => {
       event.preventDefault();
       if (busy || !emailForm.reportValidity()) return;
@@ -110,10 +116,13 @@
   status('Loading accounts…');
   window.SageWebAuth.client().then(async connection => {
     client = connection;
+    const callback = await window.SageWebAuth.completeGoogle(client);
+    if (callback?.redirected) return;
+    if (callback?.device === 'android') q('go-back').href = './android.html#settings';
     wire();
     const {data} = await client.auth.getSession();
-    status('');
-    showSession(data?.session, false);
+    status(callback?.notice || '');
+    showSession(callback?.session || data?.session, false);
     client.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT' && !signedIn.hidden && !busy) {
         q('account-identity').textContent = '';
