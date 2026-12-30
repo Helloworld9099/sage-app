@@ -71,9 +71,10 @@ async function launch() {
     send,
     async newPage(opts = {}) { return page(browser, listeners, opts); },
     async close() {
-      try { await send('Browser.close'); } catch { /* already closed */ }
+      try { await Promise.race([send('Browser.close'), sleep(1500)]); } catch { /* already closed */ }
       await sleep(100);
       proc.kill();
+      try { ws.close(); } catch { /* already closed */ }
       try { fs.rmSync(dir, {recursive: true, force: true}); } catch { /* temp */ }
     }
   };

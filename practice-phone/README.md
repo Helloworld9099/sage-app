@@ -54,3 +54,7 @@ All progress stays in the browser or app on this device. The redesign reads and 
 ## Future enhancement: gentle reminders
 
 SAGE does not send notifications. Occasional, optional reminders (for example, “Want to try a new skill today?”) would need a native notification plugin, a clear opt-in, and a way to turn them off; they are not part of this offline prototype, and no reminder setting is shown.
+
+### Hey Sage voice shortcut
+
+Tap the microphone in the SAGE header. Choose Speak now or enable Hey Sage and say the wake phrase followed by your request. Choose the suggested lesson to open the existing simulated phone. Listening is opt-in and foreground-only; on browsers the listening window lasts at most one minute. Native builds use the OS speech recognizer, prefer on-device recognition when available, and use a bounded utterance rather than always-on listening. The browser or OS may use network recognition. Text is always available even if voice is unsupported or permission is denied. SAGE does not save audio or transcriptions.
