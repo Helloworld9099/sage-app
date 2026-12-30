@@ -124,6 +124,7 @@
       (done ? '<a class="sg-chip-btn sg-leafcount" href="#progress" data-sg-focus="top:progress" aria-label="' + done + (done === 1 ? ' lesson' : ' lessons') + ' done. My progress">' + I.nav('learn') + '<span aria-hidden="true">' + done + '</span></a>' : '') +
       '<button type="button" class="sg-chip-btn" id="deviceChoiceGear" data-device-choice-open data-sg-focus="device" aria-haspopup="dialog" aria-label="Practice phone: ' + deviceName + '. Change phone type">' +
       icon(device) + '<span class="sg-device-name">' + deviceName + '</span>' + chev + '</button>' +
+      '<button type="button" class="sg-chip-btn is-icon sg-voice-toggle" data-sg-voice-toggle aria-label="Hey Sage voice assistant" aria-haspopup="dialog" aria-expanded="false">' + icon('mic') + '</button>' +
       (showSettings ? '<a class="sg-chip-btn is-icon" href="#settings" data-sg-focus="top:settings" aria-label="Settings">' + I.nav('settings') + '</a>' : '') + '</header>';
   }
   const back = (href, text) => '<a class="sg-back" href="' + href + '" data-sg-focus="back:' + esc(href) + '">' + icon('back') + '<span>' + esc(text) + '</span></a>';
@@ -475,5 +476,21 @@
     location.replace('#' + parent);
     return true;
   }
-  window.SageHub = {render, device, back: hubBack};
+  function voiceSearch(query) {
+    const result = C.search(searchDocs, String(query || '').slice(0, 120), device);
+    return {exact: result.exact, lessons: result.results.slice(0, 4).map(l => ({key: l.key, title: l.title}))};
+  }
+  function voiceStart(key) {
+    if (!hubVisible()) return false;
+    const lesson = byKey(key);
+    if (!lesson) return false;
+    const container = document.createElement('div');
+    container.hidden = true;
+    container.innerHTML = control(lesson, snapshot().status, 'sg-voice-start', '', lesson.title);
+    root.append(container);
+    container.firstElementChild.click();
+    container.remove();
+    return true;
+  }
+  window.SageHub = {render, device, back: hubBack, voiceSearch, voiceStart};
 })();
